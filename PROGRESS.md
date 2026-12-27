@@ -17,6 +17,6 @@
 - [x] Part C: Sales page & Excel export
 - [x] Part D: Suggestions from real figures
 - [x] Part E: Live /demo at /demo
-- [ ] Part F: Playwright browser tests
+- [x] Part F: Playwright browser tests
 - [ ] Part G: Honest review & final report
 
