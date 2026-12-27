@@ -261,7 +261,15 @@
     "Sample data": "Sample data",
     "Suggestions": "Suggestions",
     "Not enough orders yet": "Not enough orders yet",
-    "Need at least 30 orders over 14 days": "Need at least 30 orders over 14 days"
+    "Need at least 30 orders over 14 days": "Need at least 30 orders over 14 days",
+    "Demo mode — changes stay in this browser": "Demo mode — changes stay in this browser",
+    "Reset demo data": "Reset demo data",
+    "Demo Cafe": "Demo Cafe",
+    "Demo Admin": "Demo Admin",
+    "Guest view": "Guest view",
+    "Username": "Username",
+    "Invalid demo credentials": "Invalid demo credentials",
+    "View only": "View only"
   },
   "hi": {
     "Guest": "ग्राहक",
@@ -525,7 +533,15 @@
     "Sample data": "नमूना डेटा",
     "Suggestions": "सुझाव",
     "Not enough orders yet": "अभी पर्याप्त ऑर्डर नहीं हैं",
-    "Need at least 30 orders over 14 days": "14 दिनों में कम से कम 30 ऑर्डर चाहिए"
+    "Need at least 30 orders over 14 days": "14 दिनों में कम से कम 30 ऑर्डर चाहिए",
+    "Demo mode — changes stay in this browser": "डेमो मोड — बदलाव केवल इस ब्राउज़र में रहते हैं",
+    "Reset demo data": "डेमो डेटा रीसेट करें",
+    "Demo Cafe": "डेमो कैफे",
+    "Demo Admin": "डेमो एडमिन",
+    "Guest view": "मेहमान दृश्य",
+    "Username": "यूज़रनेम",
+    "Invalid demo credentials": "गलत डेमो जानकारी",
+    "View only": "केवल देखने के लिए"
   },
   "mr": {
     "Guest": "ग्राहक",
@@ -789,6 +805,14 @@
     "Sample data": "नमुना डेटा",
     "Suggestions": "सूचना",
     "Not enough orders yet": "अजून पुरेशा ऑर्डर नाहीत",
-    "Need at least 30 orders over 14 days": "14 दिवसांत किमान 30 ऑर्डर आवश्यक आहेत"
+    "Need at least 30 orders over 14 days": "14 दिवसांत किमान 30 ऑर्डर आवश्यक आहेत",
+    "Demo mode — changes stay in this browser": "डेमो मोड — बदल फक्त याच ब्राउझरमध्ये राहतात",
+    "Reset demo data": "डेमो डेटा रीसेट करा",
+    "Demo Cafe": "डेमो कॅफे",
+    "Demo Admin": "डेमो अ‍ॅडमिन",
+    "Guest view": "पाहुणे दृश्य",
+    "Username": "युझरनेम",
+    "Invalid demo credentials": "चुकीची डेमो माहिती",
+    "View only": "फक्त पाहण्यासाठी"
   }
 }

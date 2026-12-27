@@ -14,7 +14,7 @@ Motion uses CSS and small hooks. No animation library.
 4. The browser never reads or writes tables. `SUPABASE_SECRET_KEY` is used only in files that start with `import 'server-only'`, and never gets a `NEXT_PUBLIC_` name.
 5. A guest sees an order only with its `track_key`. Never accept an order ID or token number for this.
 6. "UPI" never marks an order paid by itself. A staff member does, or a verified payment webhook in a later phase.
-7. If a required environment variable is missing, the app stops with a clear error. No fallback secret, no automatic demo mode, no default password.
+7. If a required environment variable is missing, the real app stops with a clear error: no fallback secret, no automatic demo mode, no default password. A separate `/demo` route is allowed only when `DEMO_ENABLED=true`, runs strictly in the browser without touching Supabase, is never imported by real server code, and its `admin` / `admin123` credentials are never accepted on `/staff/login`.
 8. Never edit a migration that has been run. Add a new numbered file.
 9. No secret, PIN, phone number or address in logs, git, error messages, URLs or screenshots.
 10. Do not invent business facts. No fake reviews, ratings, FSSAI numbers, awards or opening hours. Missing facts stay as an owner to-do.

@@ -16,7 +16,7 @@
 - [x] Part B: Complete menu editor (fresh DB reads, dish/category/variant/addon CRUD, food labels, conflict check, deleted restore)
 - [x] Part C: Sales page & Excel export
 - [x] Part D: Suggestions from real figures
-- [ ] Part E: Live /demo at /demo
+- [x] Part E: Live /demo at /demo
 - [ ] Part F: Playwright browser tests
 - [ ] Part G: Honest review & final report
 
