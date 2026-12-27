@@ -12,7 +12,7 @@ export default async function CafePage({
   searchParams,
 }: {
   params: Promise<{ cafe: string }>;
-  searchParams: Promise<{ table?: string }>;
+  searchParams: Promise<{ table?: string; sig?: string }>;
 }) {
   const [{ cafe }, sp, cookieStore] = await Promise.all([
     params,
@@ -25,12 +25,27 @@ export default async function CafePage({
   const lang = normalizeLang(cookieStore.get(LANG_COOKIE)?.value);
   const menu = await getCafeMenu(theme.slug);
   const parsedTable = Number.parseInt(sp.table ?? '', 10);
-  const initialTable =
+  let initialTable: number | null = null;
+  if (
     Number.isInteger(parsedTable) &&
     parsedTable >= 1 &&
     parsedTable <= menu.tableCount
-      ? parsedTable
-      : null;
+  ) {
+    if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SECRET_KEY) {
+      const { getSupabaseAdmin } = await import('@/server/db');
+      const { verifyTableToken } = await import('@/server/table-sig');
+      const { data: cafeRow } = await getSupabaseAdmin()
+        .from('cafes')
+        .select('table_secret')
+        .eq('slug', theme.slug)
+        .maybeSingle();
+      if (cafeRow?.table_secret && verifyTableToken(theme.slug, parsedTable, cafeRow.table_secret, sp.sig)) {
+        initialTable = parsedTable;
+      }
+    } else {
+      initialTable = parsedTable;
+    }
+  }
 
   const keys = [
     'Skip',

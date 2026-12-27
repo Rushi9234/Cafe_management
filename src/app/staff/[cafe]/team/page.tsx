@@ -1,6 +1,8 @@
 import { t } from '@/lib/i18n';
+import { getTeamAndAudit } from '@/server/owner';
 import { requireStaffPage } from '@/server/staff-page';
 import { StaffShell } from '@/components/staff/StaffShell';
+import { TeamManager } from '@/components/staff/TeamManager';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,9 +21,33 @@ export default async function StaffTeamPage({
     );
   }
 
+  const { staff, audit } = await getTeamAndAudit(cafe);
+  const keys = [
+    'Team',
+    'Name',
+    'Email',
+    'Kitchen',
+    'Manager',
+    'Owner',
+    'Save',
+    'Saved',
+    'On',
+    'Off',
+    'Change log',
+    'No changes yet.',
+    'Try again',
+  ];
+  const labels: Record<string, string> = {};
+  for (const k of keys) labels[k] = t(auth.lang, k);
+
   return (
     <StaffShell staff={auth.staff} lang={auth.lang} active="team">
-      <h1 className="text-2xl font-bold">{t(auth.lang, 'Team')}</h1>
+      <TeamManager
+        cafeSlug={cafe}
+        initialStaff={staff}
+        initialAudit={audit}
+        labels={labels}
+      />
     </StaffShell>
   );
 }

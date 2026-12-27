@@ -127,3 +127,55 @@ export async function setBookingStatusAction(
     return fail(err);
   }
 }
+
+export async function inviteStaffAction(
+  cafeSlug: string,
+  payload: unknown
+): Promise<ActionResult> {
+  try {
+    const { inviteStaffMember } = await import('@/server/owner');
+    await inviteStaffMember(cafeSlug, payload);
+    return { ok: true };
+  } catch (err) {
+    return fail(err);
+  }
+}
+
+export async function updateStaffMemberAction(
+  cafeSlug: string,
+  payload: unknown
+): Promise<ActionResult> {
+  try {
+    const { updateStaffMember } = await import('@/server/owner');
+    await updateStaffMember(cafeSlug, payload);
+    return { ok: true };
+  } catch (err) {
+    return fail(err);
+  }
+}
+
+export async function updateCafeSettingsAction(
+  cafeSlug: string,
+  payload: unknown
+): Promise<ActionResult> {
+  try {
+    const { updateCafeSettings } = await import('@/server/owner');
+    await updateCafeSettings(cafeSlug, payload);
+    return { ok: true };
+  } catch (err) {
+    return fail(err);
+  }
+}
+
+export async function rotateTableSecretAction(
+  cafeSlug: string
+): Promise<ActionResult<string>> {
+  try {
+    const { rotateTableSecret } = await import('@/server/owner');
+    const next = await rotateTableSecret(cafeSlug);
+    return { ok: true, data: next };
+  } catch (err) {
+    return fail(err);
+  }
+}
+

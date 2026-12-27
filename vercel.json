@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/forget",
+      "schedule": "0 21 * * *"
+    }
+  ]
+}
