@@ -206,4 +206,112 @@ export async function askAssistantAction(
   }
 }
 
+export async function saveDishAction(
+  cafeSlug: string,
+  payload: Parameters<
+    typeof import('@/server/staff-menu').saveDishWithConflictCheck
+  >[1]
+): Promise<ActionResult<string>> {
+  try {
+    const { saveDishWithConflictCheck } = await import('@/server/staff-menu');
+    const id = await saveDishWithConflictCheck(cafeSlug, payload);
+    return { ok: true, data: id };
+  } catch (err) {
+    return fail(err);
+  }
+}
+
+export async function saveCategoryAction(
+  cafeSlug: string,
+  payload: { id?: string; name: string; sort?: number }
+): Promise<ActionResult<string>> {
+  try {
+    const { saveCategory } = await import('@/server/staff-menu');
+    const id = await saveCategory(cafeSlug, payload);
+    return { ok: true, data: id };
+  } catch (err) {
+    return fail(err);
+  }
+}
+
+export async function deleteCategoryAction(
+  cafeSlug: string,
+  categoryId: string
+): Promise<ActionResult> {
+  try {
+    const { deleteCategory } = await import('@/server/staff-menu');
+    await deleteCategory(cafeSlug, categoryId);
+    return { ok: true };
+  } catch (err) {
+    return fail(err);
+  }
+}
+
+export async function saveVariantAction(
+  cafeSlug: string,
+  payload: {
+    id?: string;
+    itemId: string;
+    name: string;
+    pricePaise: number;
+    sort?: number;
+  }
+): Promise<ActionResult<string>> {
+  try {
+    const { saveVariant } = await import('@/server/staff-menu');
+    const id = await saveVariant(cafeSlug, payload);
+    return { ok: true, data: id };
+  } catch (err) {
+    return fail(err);
+  }
+}
+
+export async function deleteVariantAction(
+  cafeSlug: string,
+  itemId: string,
+  variantId: string
+): Promise<ActionResult> {
+  try {
+    const { deleteVariant } = await import('@/server/staff-menu');
+    await deleteVariant(cafeSlug, itemId, variantId);
+    return { ok: true };
+  } catch (err) {
+    return fail(err);
+  }
+}
+
+export async function saveAddonAction(
+  cafeSlug: string,
+  payload: {
+    id?: string;
+    itemId: string;
+    name: string;
+    pricePaise: number;
+    sort?: number;
+  }
+): Promise<ActionResult<string>> {
+  try {
+    const { saveAddon } = await import('@/server/staff-menu');
+    const id = await saveAddon(cafeSlug, payload);
+    return { ok: true, data: id };
+  } catch (err) {
+    return fail(err);
+  }
+}
+
+export async function deleteAddonAction(
+  cafeSlug: string,
+  itemId: string,
+  addonId: string
+): Promise<ActionResult> {
+  try {
+    const { deleteAddon } = await import('@/server/staff-menu');
+    await deleteAddon(cafeSlug, itemId, addonId);
+    return { ok: true };
+  } catch (err) {
+    return fail(err);
+  }
+}
+
+
 

@@ -10,3 +10,13 @@
 - [x] Part F: AI Assistant (owner-only, tool-picking, placeholder-interpolated numbers, 30/day limit, optional key)
 - [x] Part G: Abuse cases & hardening (`docs/ABUSE-CASES.md` + server-side attack tests)
 - [x] Part H: Final review (Prompt 6 security/quality audit + `README.md`)
+
+## DEMO-AND-FIXES
+- [x] Part A: Launch fixes (auth confirm, set-password, proxy refresh, QR sig enforcement, handover 4-digit code, photo resize/limit)
+- [x] Part B: Complete menu editor (fresh DB reads, dish/category/variant/addon CRUD, food labels, conflict check, deleted restore)
+- [ ] Part C: Sales page & Excel export
+- [ ] Part D: Suggestions from real figures
+- [ ] Part E: Live /demo at /demo
+- [ ] Part F: Playwright browser tests
+- [ ] Part G: Honest review & final report
+
