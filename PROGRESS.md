@@ -9,4 +9,4 @@
 - [x] Part E: Owner and analytics (all DB-backed reports, true values only, IST, CSV)
 - [x] Part F: AI Assistant (owner-only, tool-picking, placeholder-interpolated numbers, 30/day limit, optional key)
 - [x] Part G: Abuse cases & hardening (`docs/ABUSE-CASES.md` + server-side attack tests)
-- [ ] Part H: Final review (Prompt 6 security/quality audit + `README.md`)
+- [x] Part H: Final review (Prompt 6 security/quality audit + `README.md`)
