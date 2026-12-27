@@ -17,9 +17,13 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'DEMO_ENABLED=true NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3000 npm run start -- -p 3000',
+    command: 'npm run start -- -p 3000',
     url: 'http://127.0.0.1:3000/demo',
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
+    env: {
+      DEMO_ENABLED: 'true',
+      NEXT_PUBLIC_SITE_URL: 'http://127.0.0.1:3000',
+    },
   },
 });

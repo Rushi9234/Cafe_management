@@ -3,8 +3,7 @@ import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-const SCREENSHOT_DIR =
-  '/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/01a15a6c-629f-4795-a491-4d4ef2a934ad/screenshots';
+const SCREENSHOT_DIR = path.resolve(process.cwd(), 'test-results', 'screenshots');
 
 async function maybeCapture(page: Page, name: string) {
   if (process.env.CAPTURE_SCREENSHOTS !== '1') return;
@@ -168,11 +167,11 @@ test.describe('Part F: /demo and /demo/admin E2E & Accessibility', () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     const guards = attachNetworkAndConsoleGuards(page);
 
-    await page.goto('/demo');
+    await page.goto('/demo', { waitUntil: 'networkidle' });
     await expect(page.getByRole('heading', { name: 'Demo Cafe' })).toBeVisible();
     await assertNoHorizontalOverflow(page);
 
-    await page.goto('/demo/admin');
+    await page.goto('/demo/admin', { waitUntil: 'networkidle' });
     await page.getByLabel('Username').fill('admin');
     await page.getByLabel('Password').fill('admin123');
     await page.getByRole('button', { name: 'Sign in' }).click();
