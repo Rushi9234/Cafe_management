@@ -1,0 +1,957 @@
+{
+ "bombay": {
+  "slug": "bombay",
+  "name": "BOMBAY",
+  "tagline": "Sandwich, burger, pizza",
+  "address": "Vishweshwar Nagar, Alandi, Maharashtra 412105",
+  "phone": "+91 82089 06124",
+  "hours": "Ask the owner",
+  "prices": "SAMPLE. The real menu was not readable. Replace before launch.",
+  "items": [
+   {
+    "id": "margherita",
+    "name": "Margherita pizza",
+    "cat": "Pizza",
+    "desc": "Mozzarella, tomato sauce, fresh basil",
+    "photo": "margherita",
+    "variants": [
+     [
+      "Small",
+      99
+     ],
+     [
+      "Medium",
+      179
+     ],
+     [
+      "Large",
+      269
+     ]
+    ],
+    "addons": [
+     [
+      "Extra cheese",
+      30
+     ],
+     [
+      "Paneer cubes",
+      40
+     ],
+     [
+      "Jalapeno",
+      15
+     ]
+    ],
+    "best": 1,
+    "special": 0,
+    "jain": 1
+   },
+   {
+    "id": "tomato",
+    "name": "Tomato basil pizza",
+    "cat": "Pizza",
+    "desc": "Sliced tomato, mozzarella, herbs",
+    "photo": "tomato",
+    "variants": [
+     [
+      "Small",
+      119
+     ],
+     [
+      "Medium",
+      199
+     ],
+     [
+      "Large",
+      299
+     ]
+    ],
+    "addons": [
+     [
+      "Extra cheese",
+      30
+     ],
+     [
+      "Paneer cubes",
+      40
+     ],
+     [
+      "Jalapeno",
+      15
+     ]
+    ],
+    "best": 0,
+    "special": 0,
+    "jain": 0
+   },
+   {
+    "id": "cheesepizza",
+    "name": "Double cheese pizza",
+    "cat": "Pizza",
+    "desc": "Two layers of melted cheese",
+    "photo": "cheesepizza",
+    "variants": [
+     [
+      "Small",
+      129
+     ],
+     [
+      "Medium",
+      219
+     ],
+     [
+      "Large",
+      329
+     ]
+    ],
+    "addons": [
+     [
+      "Extra cheese",
+      30
+     ],
+     [
+      "Paneer cubes",
+      40
+     ],
+     [
+      "Jalapeno",
+      15
+     ]
+    ],
+    "best": 0,
+    "special": 1,
+    "jain": 0
+   },
+   {
+    "id": "garden",
+    "name": "Garden veg pizza",
+    "cat": "Pizza",
+    "desc": "Greens, cherry tomato, sweet glaze",
+    "photo": "garden",
+    "variants": [
+     [
+      "Small",
+      129
+     ],
+     [
+      "Medium",
+      219
+     ],
+     [
+      "Large",
+      319
+     ]
+    ],
+    "addons": [
+     [
+      "Extra cheese",
+      30
+     ],
+     [
+      "Paneer cubes",
+      40
+     ],
+     [
+      "Jalapeno",
+      15
+     ]
+    ],
+    "best": 0,
+    "special": 0,
+    "jain": 0
+   },
+   {
+    "id": "burger",
+    "name": "Crispy veg burger",
+    "cat": "Burgers",
+    "desc": "Crunchy patty, lettuce, house mayo",
+    "photo": "burger",
+    "variants": [
+     [
+      "Classic",
+      69
+     ],
+     [
+      "Cheese",
+      89
+     ],
+     [
+      "Schezwan",
+      89
+     ],
+     [
+      "Paneer",
+      119
+     ]
+    ],
+    "addons": [
+     [
+      "Extra patty",
+      35
+     ],
+     [
+      "Cheese slice",
+      20
+     ],
+     [
+      "Make it a meal with fries",
+      49
+     ]
+    ],
+    "best": 1,
+    "special": 0,
+    "jain": 0
+   },
+   {
+    "id": "corn",
+    "name": "Cheese corn grill",
+    "cat": "Sandwiches",
+    "desc": "Sweet corn, molten cheese, butter toast",
+    "photo": "corn",
+    "variants": [
+     [
+      "Regular",
+      99
+     ]
+    ],
+    "addons": [
+     [
+      "Extra cheese",
+      20
+     ],
+     [
+      "Jain, no onion garlic",
+      0
+     ]
+    ],
+    "best": 1,
+    "special": 0,
+    "jain": 0
+   },
+   {
+    "id": "veggrill",
+    "name": "Bombay veg grill",
+    "cat": "Sandwiches",
+    "desc": "Potato, beetroot, green chutney",
+    "photo": "veggrill",
+    "variants": [
+     [
+      "Regular",
+      79
+     ],
+     [
+      "Jumbo",
+      119
+     ]
+    ],
+    "addons": [
+     [
+      "Extra cheese",
+      20
+     ],
+     [
+      "Jain, no onion garlic",
+      0
+     ]
+    ],
+    "best": 0,
+    "special": 0,
+    "jain": 0
+   },
+   {
+    "id": "green",
+    "name": "Chutney paneer grill",
+    "cat": "Sandwiches",
+    "desc": "Paneer, tomato, mint chutney",
+    "photo": "green",
+    "variants": [
+     [
+      "Regular",
+      119
+     ]
+    ],
+    "addons": [
+     [
+      "Extra cheese",
+      20
+     ],
+     [
+      "Jain, no onion garlic",
+      0
+     ]
+    ],
+    "best": 0,
+    "special": 0,
+    "jain": 0
+   },
+   {
+    "id": "mini",
+    "name": "Club bites",
+    "cat": "Sandwiches",
+    "desc": "Small grilled squares to share",
+    "photo": "mini",
+    "variants": [
+     [
+      "Regular",
+      89
+     ]
+    ],
+    "addons": [
+     [
+      "Extra cheese",
+      20
+     ],
+     [
+      "Jain, no onion garlic",
+      0
+     ]
+    ],
+    "best": 0,
+    "special": 0,
+    "jain": 0
+   },
+   {
+    "id": "fries",
+    "name": "French fries",
+    "cat": "Fries",
+    "desc": "Crisp outside, soft inside",
+    "photo": "fries",
+    "variants": [
+     [
+      "Salted",
+      69
+     ],
+     [
+      "Cheese",
+      99
+     ]
+    ],
+    "addons": [
+     [
+      "Garlic mayo dip",
+      15
+     ]
+    ],
+    "best": 0,
+    "special": 0,
+    "jain": 0
+   },
+   {
+    "id": "peri",
+    "name": "Peri peri fries",
+    "cat": "Fries",
+    "desc": "Hot, tangy red spice",
+    "photo": "peri",
+    "variants": [
+     [
+      "Regular",
+      89
+     ]
+    ],
+    "addons": [
+     [
+      "Garlic mayo dip",
+      15
+     ]
+    ],
+    "best": 1,
+    "special": 0,
+    "jain": 0
+   },
+   {
+    "id": "masala",
+    "name": "Masala fries",
+    "cat": "Fries",
+    "desc": "Chaat masala and red chilli",
+    "photo": "masala",
+    "variants": [
+     [
+      "Regular",
+      79
+     ]
+    ],
+    "addons": [
+     [
+      "Garlic mayo dip",
+      15
+     ]
+    ],
+    "best": 0,
+    "special": 0,
+    "jain": 0
+   },
+   {
+    "id": "vadapav",
+    "name": "Vada pav",
+    "cat": "Bombay street",
+    "desc": "Garlic chutney, fried chilli",
+    "photo": "vadapav",
+    "variants": [
+     [
+      "Classic",
+      20
+     ],
+     [
+      "Cheese",
+      35
+     ],
+     [
+      "Schezwan",
+      30
+     ],
+     [
+      "Jumbo",
+      45
+     ]
+    ],
+    "addons": [
+     [
+      "Extra pav",
+      5
+     ]
+    ],
+    "best": 1,
+    "special": 0,
+    "jain": 0
+   },
+   {
+    "id": "vada2",
+    "name": "Vada plate",
+    "cat": "Bombay street",
+    "desc": "Two vadas, pav, chilli, dry chutney",
+    "photo": "vada2",
+    "variants": [
+     [
+      "Regular",
+      40
+     ]
+    ],
+    "addons": [],
+    "best": 0,
+    "special": 0,
+    "jain": 0
+   },
+   {
+    "id": "pavbhaji",
+    "name": "Butter pav bhaji",
+    "cat": "Bombay street",
+    "desc": "Mashed veg, butter, onion, lemon",
+    "photo": "pavbhaji",
+    "variants": [
+     [
+      "Regular",
+      99
+     ],
+     [
+      "Cheese",
+      129
+     ]
+    ],
+    "addons": [
+     [
+      "Extra pav",
+      10
+     ],
+     [
+      "Extra butter",
+      15
+     ]
+    ],
+    "best": 0,
+    "special": 1,
+    "jain": 0
+   },
+   {
+    "id": "samosa",
+    "name": "Samosa and chai",
+    "cat": "Bombay street",
+    "desc": "Hot samosa with a small chai",
+    "photo": "samosa",
+    "variants": [
+     [
+      "Regular",
+      35
+     ]
+    ],
+    "addons": [],
+    "best": 0,
+    "special": 0,
+    "jain": 0
+   },
+   {
+    "id": "coldcoffee",
+    "name": "Cold coffee",
+    "cat": "Cold coffee and shakes",
+    "desc": "Thick, chilled, not too sweet",
+    "photo": "coldcoffee",
+    "variants": [
+     [
+      "Classic",
+      59
+     ],
+     [
+      "Hazelnut",
+      79
+     ],
+     [
+      "Chocolate",
+      79
+     ],
+     [
+      "With ice cream",
+      99
+     ]
+    ],
+    "addons": [
+     [
+      "Extra coffee shot",
+      20
+     ]
+    ],
+    "best": 1,
+    "special": 0,
+    "jain": 0
+   },
+   {
+    "id": "latte",
+    "name": "Iced latte",
+    "cat": "Cold coffee and shakes",
+    "desc": "Espresso over cold milk",
+    "photo": "latte",
+    "variants": [
+     [
+      "Regular",
+      89
+     ]
+    ],
+    "addons": [],
+    "best": 0,
+    "special": 0,
+    "jain": 0
+   },
+   {
+    "id": "shake",
+    "name": "Party freakshake",
+    "cat": "Cold coffee and shakes",
+    "desc": "Coffee shake, chocolate rim, sprinkles",
+    "photo": "shake",
+    "variants": [
+     [
+      "Regular",
+      149
+     ]
+    ],
+    "addons": [],
+    "best": 0,
+    "special": 1,
+    "jain": 0
+   },
+   {
+    "id": "choco",
+    "name": "Loaded chocolate shake",
+    "cat": "Cold coffee and shakes",
+    "desc": "Chocolate, wafer roll, whipped cream",
+    "photo": "choco",
+    "variants": [
+     [
+      "Regular",
+      159
+     ]
+    ],
+    "addons": [],
+    "best": 0,
+    "special": 0,
+    "jain": 0
+   },
+   {
+    "id": "cutting",
+    "name": "Cutting chai",
+    "cat": "Chai",
+    "desc": "Strong, half glass",
+    "photo": "cutting",
+    "variants": [
+     [
+      "Classic",
+      15
+     ],
+     [
+      "Ginger",
+      18
+     ],
+     [
+      "Elaichi",
+      18
+     ],
+     [
+      "Masala",
+      20
+     ]
+    ],
+    "addons": [
+     [
+      "Rusk",
+      10
+     ]
+    ],
+    "best": 0,
+    "special": 0,
+    "jain": 0
+   },
+   {
+    "id": "kulhad",
+    "name": "Kulhad chai",
+    "cat": "Chai",
+    "desc": "Served in a clay cup",
+    "photo": "kulhad",
+    "variants": [
+     [
+      "Classic",
+      25
+     ],
+     [
+      "Kesar",
+      35
+     ]
+    ],
+    "addons": [],
+    "best": 0,
+    "special": 0,
+    "jain": 0
+   },
+   {
+    "id": "chai3",
+    "name": "Chai for three",
+    "cat": "Chai",
+    "desc": "Three glasses for the table",
+    "photo": "chai3",
+    "variants": [
+     [
+      "Regular",
+      42
+     ]
+    ],
+    "addons": [],
+    "best": 0,
+    "special": 0,
+    "jain": 0
+   }
+  ]
+ },
+ "mauli": {
+  "slug": "mauli",
+  "name": "Mauli Dessert",
+  "tagline": "Waffles and bowls made with love",
+  "address": "Near PVJ Jewellers, MIT College, Dehu Phata, Alandi, Pune 412105",
+  "phone": "+91 90110 88453",
+  "hours": "Opens 6 PM (Google listing)",
+  "prices": "From the owner's menu card dated 12 Jul 2026. Confirm bowl prices, the photo was slightly blurry. Add-on prices are samples.",
+  "items": [
+   {
+    "id": "wdark",
+    "name": "Dark chocolate waffle",
+    "cat": "Waffles",
+    "desc": "Warm waffle, dark chocolate",
+    "photo": "wberry",
+    "variants": [
+     [
+      "Regular",
+      60
+     ]
+    ],
+    "addons": [
+     [
+      "Ice cream scoop",
+      30
+     ],
+     [
+      "Choco chips",
+      15
+     ]
+    ],
+    "best": 1,
+    "special": 0,
+    "jain": 0
+   },
+   {
+    "id": "wmilk",
+    "name": "Milk chocolate waffle",
+    "cat": "Waffles",
+    "desc": "Warm waffle, milk chocolate",
+    "photo": "wsyrup",
+    "variants": [
+     [
+      "Regular",
+      60
+     ]
+    ],
+    "addons": [
+     [
+      "Ice cream scoop",
+      30
+     ],
+     [
+      "Choco chips",
+      15
+     ]
+    ],
+    "best": 0,
+    "special": 0,
+    "jain": 0
+   },
+   {
+    "id": "wmd",
+    "name": "Milk + dark chocolate waffle",
+    "cat": "Waffles",
+    "desc": "Half milk, half dark",
+    "photo": "wdrizzle",
+    "variants": [
+     [
+      "Regular",
+      80
+     ]
+    ],
+    "addons": [
+     [
+      "Ice cream scoop",
+      30
+     ],
+     [
+      "Choco chips",
+      15
+     ]
+    ],
+    "best": 0,
+    "special": 0,
+    "jain": 0
+   },
+   {
+    "id": "wtriple",
+    "name": "Dark + white + milk waffle",
+    "cat": "Waffles",
+    "desc": "Three chocolates on one waffle",
+    "photo": "wtray",
+    "variants": [
+     [
+      "Regular",
+      90
+     ]
+    ],
+    "addons": [
+     [
+      "Ice cream scoop",
+      30
+     ],
+     [
+      "Choco chips",
+      15
+     ]
+    ],
+    "best": 1,
+    "special": 0,
+    "jain": 0
+   },
+   {
+    "id": "woreo",
+    "name": "Oreo delight waffle",
+    "cat": "Waffles",
+    "desc": "Cookie crumble and cream",
+    "photo": "wcream",
+    "variants": [
+     [
+      "Regular",
+      99
+     ]
+    ],
+    "addons": [
+     [
+      "Ice cream scoop",
+      30
+     ],
+     [
+      "Choco chips",
+      15
+     ]
+    ],
+    "best": 0,
+    "special": 1,
+    "jain": 0
+   },
+   {
+    "id": "wkit",
+    "name": "Kit-N-Kat choco waffle",
+    "cat": "Waffles",
+    "desc": "Wafer bars and chocolate",
+    "photo": "wstack",
+    "variants": [
+     [
+      "Regular",
+      99
+     ]
+    ],
+    "addons": [
+     [
+      "Ice cream scoop",
+      30
+     ],
+     [
+      "Choco chips",
+      15
+     ]
+    ],
+    "best": 0,
+    "special": 0,
+    "jain": 0
+   },
+   {
+    "id": "bdark",
+    "name": "Dark chocolate bowl",
+    "cat": "Bowls",
+    "desc": "Brownie cake base, dark chocolate",
+    "photo": "glazed",
+    "variants": [
+     [
+      "Single",
+      109
+     ],
+     [
+      "Sharing",
+      159
+     ]
+    ],
+    "addons": [
+     [
+      "Ice cream scoop",
+      30
+     ],
+     [
+      "Choco chips",
+      15
+     ]
+    ],
+    "best": 1,
+    "special": 0,
+    "jain": 0
+   },
+   {
+    "id": "bclassic",
+    "name": "Classic chocolate bowl",
+    "cat": "Bowls",
+    "desc": "Brownie cake base, milk chocolate",
+    "photo": "brownie",
+    "variants": [
+     [
+      "Single",
+      109
+     ],
+     [
+      "Sharing",
+      159
+     ]
+    ],
+    "addons": [
+     [
+      "Ice cream scoop",
+      30
+     ],
+     [
+      "Choco chips",
+      15
+     ]
+    ],
+    "best": 0,
+    "special": 0,
+    "jain": 0
+   },
+   {
+    "id": "btriple",
+    "name": "Triple chocolate bowl",
+    "cat": "Bowls",
+    "desc": "Milk, white and dark together",
+    "photo": "brownieice",
+    "variants": [
+     [
+      "Single",
+      120
+     ],
+     [
+      "Sharing",
+      169
+     ]
+    ],
+    "addons": [
+     [
+      "Ice cream scoop",
+      30
+     ],
+     [
+      "Choco chips",
+      15
+     ]
+    ],
+    "best": 0,
+    "special": 1,
+    "jain": 0
+   },
+   {
+    "id": "bkit",
+    "name": "KitKat bowl",
+    "cat": "Bowls",
+    "desc": "Brownie base with wafer bars",
+    "photo": "cookiecream",
+    "variants": [
+     [
+      "Single",
+      130
+     ],
+     [
+      "Sharing",
+      169
+     ]
+    ],
+    "addons": [
+     [
+      "Ice cream scoop",
+      30
+     ],
+     [
+      "Choco chips",
+      15
+     ]
+    ],
+    "best": 0,
+    "special": 0,
+    "jain": 0
+   },
+   {
+    "id": "boreo",
+    "name": "Oreo dark bowl",
+    "cat": "Bowls",
+    "desc": "Dark chocolate and cookie",
+    "photo": "oreobowl",
+    "variants": [
+     [
+      "Single",
+      130
+     ],
+     [
+      "Sharing",
+      169
+     ]
+    ],
+    "addons": [
+     [
+      "Ice cream scoop",
+      30
+     ],
+     [
+      "Choco chips",
+      15
+     ]
+    ],
+    "best": 1,
+    "special": 0,
+    "jain": 0
+   }
+  ]
+ }
+}

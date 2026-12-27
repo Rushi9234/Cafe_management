@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Next.js
+.next/
+out/
+
+# Environment variables
+.env*
+!.env.example
+
+# Test output
+test-results/
+playwright-report/
+coverage/
+*.lcov
+
+# Editor & OS
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Agent folders
+.agent/
+.agents/
+.gemini/
+.claude/
+.cursor/
