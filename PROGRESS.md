@@ -18,5 +18,5 @@
 - [x] Part D: Suggestions from real figures
 - [x] Part E: Live /demo at /demo
 - [x] Part F: Playwright browser tests
-- [ ] Part G: Honest review & final report
+- [x] Part G: Honest review & final report
 

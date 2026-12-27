@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { CafeShowcase } from '@/components/guest/CafeShowcase';
@@ -6,6 +7,21 @@ import { getCafeMenu } from '@/server/menu';
 import { getTheme } from '@/themes';
 
 export const dynamic = 'force-dynamic';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ cafe: string }>;
+}): Promise<Metadata> {
+  const { cafe } = await params;
+  const theme = getTheme(cafe);
+  if (!theme) return { robots: { index: false, follow: false } };
+  const menu = await getCafeMenu(theme.slug);
+  return {
+    title: theme.name,
+    robots: { index: false, follow: false },
+  };
+}
 
 export default async function CafePage({
   params,
