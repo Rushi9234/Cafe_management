@@ -3,7 +3,7 @@
 - [x] Phase 0: Project kit setup & decisions recorded
 - [x] Phase 1: Foundation, themes, UI, motion, security proxy
 - [x] Part A: Push setup (noindex, robots.txt, Preview label, clean npm ci, CI workflow, push & green tick)
-- [ ] Part B: Login and roles (Supabase client, seed, first-owner invite, staff login, password reset, 2FA, requireStaff)
+- [x] Part B: Login and roles (Supabase client, seed, first-owner invite, staff login, password reset, 2FA, requireStaff)
 - [ ] Part C: Guest side (menu, variants, add-ons, food labels, cart, dine-in/pickup/delivery, live order, cancel, order again, booking, 3 languages)
 - [ ] Part D: Kitchen and manager (live board with sound, stock, menu & photo editor, bookings, mark paid)
 - [ ] Part E: Owner and analytics (all DB-backed reports, true values only, IST, CSV)

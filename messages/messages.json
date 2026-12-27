@@ -174,7 +174,18 @@
   "Photo for reference": "Photo for reference",
   "Sample prices": "Sample prices",
   "Open menu": "Open menu",
-  "Preview": "Preview"
+  "Preview": "Preview",
+  "Sign in": "Sign in",
+  "Sign out": "Sign out",
+  "Email": "Email",
+  "Password": "Password",
+  "Reset password": "Reset password",
+  "Two-step code": "Two-step code",
+  "Verify code": "Verify code",
+  "Invalid email or password.": "Invalid email or password.",
+  "If an account exists, a reset link has been sent.": "If an account exists, a reset link has been sent.",
+  "Too many attempts. Try again later.": "Too many attempts. Try again later.",
+  "Staff sign-in": "Staff sign-in"
  },
  "hi": {
   "Guest": "ग्राहक",
@@ -351,7 +362,18 @@
   "Photo for reference": "फ़ोटो केवल संदर्भ के लिए",
   "Sample prices": "नमूना दाम",
   "Open menu": "मेनू खोलें",
-  "Preview": "प्रीव्यू"
+  "Preview": "प्रीव्यू",
+  "Sign in": "साइन इन",
+  "Sign out": "साइन आउट",
+  "Email": "ईमेल",
+  "Password": "पासवर्ड",
+  "Reset password": "पासवर्ड रीसेट करें",
+  "Two-step code": "दो-चरणीय कोड",
+  "Verify code": "कोड सत्यापित करें",
+  "Invalid email or password.": "ईमेल या पासवर्ड गलत है।",
+  "If an account exists, a reset link has been sent.": "यदि खाता मौजूद है, तो रीसेट लिंक भेजा गया है।",
+  "Too many attempts. Try again later.": "बहुत अधिक प्रयास। बाद में फिर प्रयास करें।",
+  "Staff sign-in": "स्टाफ़ साइन-इन"
  },
  "mr": {
   "Guest": "ग्राहक",
@@ -528,6 +550,17 @@
   "Photo for reference": "फोटो फक्त संदर्भासाठी",
   "Sample prices": "नमुना दर",
   "Open menu": "मेनू उघडा",
-  "Preview": "प्रीव्ह्यू"
+  "Preview": "प्रीव्ह्यू",
+  "Sign in": "साइन इन",
+  "Sign out": "साइन आउट",
+  "Email": "ईमेल",
+  "Password": "पासवर्ड",
+  "Reset password": "पासवर्ड रीसेट करा",
+  "Two-step code": "दोन-टप्प्यांचा कोड",
+  "Verify code": "कोड तपासा",
+  "Invalid email or password.": "ईमेल किंवा पासवर्ड चुकीचा आहे.",
+  "If an account exists, a reset link has been sent.": "खाते असल्यास, रीसेट लिंक पाठवली आहे.",
+  "Too many attempts. Try again later.": "खूप वेळा प्रयत्न झाले. थोड्या वेळाने पुन्हा प्रयत्न करा.",
+  "Staff sign-in": "स्टाफ साइन-इन"
  }
 }

@@ -9,27 +9,68 @@ const phase1EnvSchema = z.object({
     .url('NEXT_PUBLIC_SITE_URL must be a valid URL'),
 });
 
+const fullEnvSchema = phase1EnvSchema.extend({
+  NEXT_PUBLIC_SUPABASE_URL: z
+    .string({ error: 'NEXT_PUBLIC_SUPABASE_URL is required' })
+    .trim()
+    .min(1, 'NEXT_PUBLIC_SUPABASE_URL is required')
+    .url('NEXT_PUBLIC_SUPABASE_URL must be a valid URL'),
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z
+    .string({ error: 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY is required' })
+    .trim()
+    .min(1, 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY is required'),
+  SUPABASE_SECRET_KEY: z
+    .string({ error: 'SUPABASE_SECRET_KEY is required' })
+    .trim()
+    .min(1, 'SUPABASE_SECRET_KEY is required'),
+  RATE_SALT: z
+    .string({ error: 'RATE_SALT is required' })
+    .trim()
+    .min(16, 'RATE_SALT must be at least 16 characters'),
+  CRON_SECRET: z
+    .string({ error: 'CRON_SECRET is required' })
+    .trim()
+    .min(16, 'CRON_SECRET must be at least 16 characters'),
+});
+
 export type ServerEnv = z.infer<typeof phase1EnvSchema>;
+export type FullServerEnv = z.infer<typeof fullEnvSchema>;
+
+function formatIssues(error: z.ZodError): string {
+  return error.issues
+    .map((issue) => `${issue.path.join('.') || 'ENV'}: ${issue.message}`)
+    .join('; ');
+}
 
 export function parseServerEnv(raw: Record<string, string | undefined>): ServerEnv {
   const result = phase1EnvSchema.safeParse(raw);
   if (!result.success) {
-    const details = result.error.issues
-      .map((issue) => {
-        const key = issue.path.join('.') || 'ENV';
-        return `${key}: ${issue.message}`;
-      })
-      .join('; ');
-    throw new Error(`Invalid server environment: ${details}`);
+    throw new Error(`Invalid server environment: ${formatIssues(result.error)}`);
+  }
+  return result.data;
+}
+
+export function parseFullEnv(raw: Record<string, string | undefined>): FullServerEnv {
+  const result = fullEnvSchema.safeParse(raw);
+  if (!result.success) {
+    throw new Error(`Invalid server environment: ${formatIssues(result.error)}`);
   }
   return result.data;
 }
 
 let cachedEnv: ServerEnv | null = null;
+let cachedFullEnv: FullServerEnv | null = null;
 
 export function getEnv(): ServerEnv {
   if (!cachedEnv) {
     cachedEnv = parseServerEnv(process.env);
   }
   return cachedEnv;
+}
+
+export function getFullEnv(): FullServerEnv {
+  if (!cachedFullEnv) {
+    cachedFullEnv = parseFullEnv(process.env);
+  }
+  return cachedFullEnv;
 }
