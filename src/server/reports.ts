@@ -11,14 +11,24 @@ export interface SalesSummary {
   avgCookMinutes: number;
 }
 
+export interface PaidSummary {
+  paidOrders: number;
+  paidPaise: number;
+}
+
 export interface SalesReport {
   fromDate: string;
   toDate: string;
+  prevFromDate: string;
+  prevToDate: string;
   summary: SalesSummary;
+  paidSummary: PaidSummary;
+  previousSummary: SalesSummary;
   repeatGuests: number;
   todaySummary: SalesSummary;
   lastWeekSameDaySummary: SalesSummary;
   byDay: Array<{ day: string; orders: number; totalPaise: number }>;
+  byWeek: Array<{ weekStart: string; orders: number; totalPaise: number }>;
   byHour: Array<{ hour: number; orders: number; totalPaise: number }>;
   byItem: Array<{ itemId: string; name: string; qty: number; totalPaise: number }>;
   byCategory: Array<{ category: string; qty: number; totalPaise: number }>;
@@ -39,19 +49,60 @@ export function shiftIstDate(ymd: string, deltaDays: number): string {
   return todayIstDate(d);
 }
 
+export function diffDaysInclusive(fromYmd: string, toYmd: string): number {
+  const a = Date.parse(`${fromYmd}T00:00:00Z`);
+  const b = Date.parse(`${toYmd}T00:00:00Z`);
+  return Math.round((b - a) / 86_400_000) + 1;
+}
+
+export function validateSalesRange(fromDate: string, toDate: string): number {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fromDate) || !/^\d{4}-\d{2}-\d{2}$/.test(toDate)) {
+    throw new AppError('BAD_INPUT', 'Invalid date', 400);
+  }
+  const days = diffDaysInclusive(fromDate, toDate);
+  if (days < 1 || days > 366) {
+    throw new AppError('BAD_INPUT', 'Range must be 1 to 366 days', 400);
+  }
+  return days;
+}
+
+export function groupByWeek(
+  byDay: Array<{ day: string; orders: number; totalPaise: number }>
+): Array<{ weekStart: string; orders: number; totalPaise: number }> {
+  const map = new Map<string, { orders: number; totalPaise: number }>();
+  for (const row of byDay) {
+    const d = new Date(`${row.day}T12:00:00+05:30`);
+    const dow = (d.getUTCDay() + 6) % 7; // Monday = 0
+    d.setUTCDate(d.getUTCDate() - dow);
+    const weekStart = todayIstDate(d);
+    const cur = map.get(weekStart) ?? { orders: 0, totalPaise: 0 };
+    cur.orders += row.orders;
+    cur.totalPaise += row.totalPaise;
+    map.set(weekStart, cur);
+  }
+  return Array.from(map.entries())
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([weekStart, v]) => ({ weekStart, ...v }));
+}
+
 export async function getOwnerSalesReport(
   cafeSlug: string,
   fromDate: string,
   toDate: string
 ): Promise<SalesReport> {
+  const spanDays = validateSalesRange(fromDate, toDate);
   const staff = await requireStaff(cafeSlug, 'owner');
   const admin = getSupabaseAdmin();
 
   const today = todayIstDate();
   const lastWeekSameDay = shiftIstDate(today, -7);
+  const prevToDate = shiftIstDate(fromDate, -1);
+  const prevFromDate = shiftIstDate(prevToDate, -(spanDays - 1));
 
   const [
     sumRes,
+    paidRes,
+    prevRes,
     todayRes,
     lastWeekRes,
     dayRes,
@@ -64,6 +115,8 @@ export async function getOwnerSalesReport(
     repRes,
   ] = await Promise.all([
     admin.rpc('sales_summary', { p_user: staff.userId, p_cafe: staff.cafeId, p_from: fromDate, p_to: toDate }),
+    admin.rpc('sales_paid_summary', { p_user: staff.userId, p_cafe: staff.cafeId, p_from: fromDate, p_to: toDate }),
+    admin.rpc('sales_summary', { p_user: staff.userId, p_cafe: staff.cafeId, p_from: prevFromDate, p_to: prevToDate }),
     admin.rpc('sales_summary', { p_user: staff.userId, p_cafe: staff.cafeId, p_from: today, p_to: today }),
     admin.rpc('sales_summary', { p_user: staff.userId, p_cafe: staff.cafeId, p_from: lastWeekSameDay, p_to: lastWeekSameDay }),
     admin.rpc('sales_by_day', { p_user: staff.userId, p_cafe: staff.cafeId, p_from: fromDate, p_to: toDate }),
@@ -78,6 +131,8 @@ export async function getOwnerSalesReport(
 
   const errors = [
     sumRes.error,
+    paidRes.error,
+    prevRes.error,
     todayRes.error,
     lastWeekRes.error,
     dayRes.error,
@@ -106,18 +161,33 @@ export async function getOwnerSalesReport(
     };
   };
 
+  const paidRow = Array.isArray(paidRes.data) ? paidRes.data[0] : paidRes.data;
+  const paidSummary: PaidSummary = paidRow
+    ? {
+        paidOrders: Number((paidRow as { paid_orders: number }).paid_orders ?? 0),
+        paidPaise: Number((paidRow as { paid_total: number | string }).paid_total ?? 0),
+      }
+    : { paidOrders: 0, paidPaise: 0 };
+
+  const byDay = ((dayRes.data as Array<{ day: string; orders: number; total: number | string }>) ?? []).map((r) => ({
+    day: String(r.day),
+    orders: Number(r.orders),
+    totalPaise: Number(r.total),
+  }));
+
   return {
     fromDate,
     toDate,
+    prevFromDate,
+    prevToDate,
     summary: parseSummary(sumRes.data),
+    paidSummary,
+    previousSummary: parseSummary(prevRes.data),
     repeatGuests: Number(repRes.data ?? 0),
     todaySummary: parseSummary(todayRes.data),
     lastWeekSameDaySummary: parseSummary(lastWeekRes.data),
-    byDay: ((dayRes.data as Array<{ day: string; orders: number; total: number | string }>) ?? []).map((r) => ({
-      day: String(r.day),
-      orders: Number(r.orders),
-      totalPaise: Number(r.total),
-    })),
+    byDay,
+    byWeek: groupByWeek(byDay),
     byHour: ((hourRes.data as Array<{ hour: number; orders: number; total: number | string }>) ?? []).map((r) => ({
       hour: Number(r.hour),
       orders: Number(r.orders),

@@ -175,6 +175,28 @@ begin
   values (p_cafe, p_user, 'category_delete', jsonb_build_object('category_id', p_category));
 end $$;
 
+-- 4. Paid vs ordered sales summary (owner only)
+create function public.sales_paid_summary(p_user uuid, p_cafe uuid, p_from date, p_to date)
+returns table(paid_orders int, paid_total bigint)
+language plpgsql stable set search_path = '' as $$
+declare
+  v_role public.staff_role;
+begin
+  v_role := public.staff_role_of(p_user, p_cafe);
+  if v_role is null or v_role <> 'owner'::public.staff_role then
+    raise exception 'NOT_ALLOWED';
+  end if;
+
+  return query
+  select
+    count(*) filter (where o.paid_at is not null)::int,
+    coalesce(sum(o.total) filter (where o.paid_at is not null), 0)::bigint
+  from public.orders o
+  where o.cafe_id = p_cafe
+    and o.cancelled_at is null
+    and (o.created_at at time zone 'Asia/Kolkata')::date between p_from and p_to;
+end $$;
+
 revoke all on all tables in schema public from anon, authenticated;
 revoke all on all sequences in schema public from anon, authenticated;
 revoke all on all functions in schema public from public, anon, authenticated;

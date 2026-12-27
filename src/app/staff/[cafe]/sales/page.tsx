@@ -1,7 +1,11 @@
 import { todayIstDate } from '@/lib/dates';
 import { t } from '@/lib/i18n';
 import { getOptionalAiEnv } from '@/server/env';
-import { getOwnerSalesReport, shiftIstDate } from '@/server/reports';
+import {
+  getOwnerSalesReport,
+  shiftIstDate,
+  validateSalesRange,
+} from '@/server/reports';
 import { requireStaffPage } from '@/server/staff-page';
 import { OwnerAssistant } from '@/components/staff/OwnerAssistant';
 import { SalesDashboard } from '@/components/staff/SalesDashboard';
@@ -14,7 +18,7 @@ export default async function StaffSalesPage({
   searchParams,
 }: {
   params: Promise<{ cafe: string }>;
-  searchParams: Promise<{ range?: string }>;
+  searchParams: Promise<{ range?: string; from?: string; to?: string }>;
 }) {
   const [{ cafe }, sp] = await Promise.all([params, searchParams]);
   const auth = await requireStaffPage(cafe, 'owner');
@@ -26,17 +30,30 @@ export default async function StaffSalesPage({
     );
   }
 
-  const range: 'today' | '7d' | '30d' =
-    sp.range === '7d' || sp.range === '30d' ? sp.range : 'today';
   const today = todayIstDate();
-  const fromDate =
-    range === '30d'
-      ? shiftIstDate(today, -29)
-      : range === '7d'
-        ? shiftIstDate(today, -6)
-        : today;
+  let range: 'today' | '7d' | '30d' | 'custom' = 'today';
+  let fromDate = today;
+  let toDate = today;
 
-  const report = await getOwnerSalesReport(cafe, fromDate, today);
+  if (sp.range === 'custom' && sp.from && sp.to) {
+    try {
+      validateSalesRange(sp.from, sp.to);
+      range = 'custom';
+      fromDate = sp.from;
+      toDate = sp.to;
+    } catch {
+      range = '7d';
+      fromDate = shiftIstDate(today, -6);
+    }
+  } else if (sp.range === '30d') {
+    range = '30d';
+    fromDate = shiftIstDate(today, -29);
+  } else if (sp.range === '7d') {
+    range = '7d';
+    fromDate = shiftIstDate(today, -6);
+  }
+
+  const report = await getOwnerSalesReport(cafe, fromDate, toDate);
   const aiConnected = getOptionalAiEnv() !== null;
 
   const keys = [
@@ -49,6 +66,32 @@ export default async function StaffSalesPage({
     'orders',
     'average order',
     'Best sellers today',
+    'Excel',
+    'Custom',
+    'From',
+    'To',
+    'Apply',
+    'Total ordered',
+    'Total paid',
+    'Avg cook time',
+    'Repeat guests',
+    'min',
+    'Previous period',
+    'No earlier data',
+    'Today vs same weekday last week',
+    'Today',
+    'Last week',
+    'Sales by day',
+    'Sales by week',
+    'By hour (IST)',
+    'By category',
+    'By order type',
+    'By payment type',
+    'Cancelled orders',
+    'paid',
+    'Show as table',
+    'Show as chart',
+    'Sample data',
   ];
   const labels: Record<string, string> = {};
   for (const k of keys) labels[k] = t(auth.lang, k);
