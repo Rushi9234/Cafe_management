@@ -97,9 +97,15 @@ test.describe('Part F: /demo and /demo/admin E2E & Accessibility', () => {
     const code = codeText.match(/\d{4}/)?.[0] ?? '';
     expect(code).toHaveLength(4);
 
-    // 3. Open /demo/admin, sign in with admin/admin123, and move order to Done
+    // 3. Open /demo/admin, verify Rushikesh kedar (0 / 123456), then sign in as admin / admin123
     await page.goto('/demo/admin');
     await expect(page.getByRole('heading', { name: 'Demo Admin' })).toBeVisible();
+    await page.getByLabel('Username').fill('0');
+    await page.getByLabel('Password').fill('123456');
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await expect(page.getByText(/Rushikesh kedar/)).toBeVisible();
+    await page.getByRole('button', { name: 'Sign out' }).click();
+
     await page.getByLabel('Username').fill('admin');
     await page.getByLabel('Password').fill('admin123');
     await page.getByRole('button', { name: 'Sign in' }).click();

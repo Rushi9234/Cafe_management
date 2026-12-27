@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 export default function DemoPage() {
-  if (process.env.DEMO_ENABLED !== 'true') {
+  if (process.env.DEMO_ENABLED === 'false') {
     notFound();
   }
   return <DemoGuestClient />;

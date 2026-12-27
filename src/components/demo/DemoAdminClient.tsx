@@ -13,23 +13,24 @@ import { toCsv } from '@/lib/csv';
 import { todayIstDate } from '@/lib/dates';
 import {
   answerDemoQuestion,
+  authenticateDemoAccount,
   computeDemoSalesReport,
   computeDemoSuggestions,
   createSeedDemoState,
-  DEMO_ADMIN_PASS,
-  DEMO_ADMIN_USER,
+  DEMO_ACCOUNTS,
   loadDemoState,
   resetDemoState,
   saveDemoState,
   subscribeDemoState,
   type DemoOrder,
+  type DemoProfileId,
   type DemoState,
 } from '@/lib/demo-store';
 import { t, type Lang } from '@/lib/i18n';
 import { formatPaise } from '@/lib/money';
 import { buildSalesWorkbookData } from '@/lib/sales-export';
 
-const DEMO_SESSION_KEY = 'alandi_demo_admin_authed';
+const DEMO_SESSION_KEY = 'alandi_demo_admin_profile';
 
 type TabId =
   | 'orders'
@@ -57,12 +58,13 @@ function downloadBlob(blob: Blob, filename: string) {
 
 export function DemoAdminClient() {
   const [lang, setLang] = useState<Lang>('en');
-  const [authed, setAuthed] = useState(false);
+  const [profile, setProfile] = useState<DemoProfileId | null>(null);
   const [user, setUser] = useState('');
   const [pass, setPass] = useState('');
   const [loginErr, setLoginErr] = useState<string | null>(null);
 
-  const [state, setState] = useState<DemoState>(() => createSeedDemoState());
+  const activeProfile: DemoProfileId = profile ?? 'admin';
+  const [state, setState] = useState<DemoState>(() => createSeedDemoState(new Date(), 'admin'));
   const [tab, setTab] = useState<TabId>('orders');
   const [toast, setToast] = useState<string | null>(null);
   const [codeInputs, setCodeInputs] = useState<Record<string, string>>({});
@@ -78,37 +80,53 @@ export function DemoAdminClient() {
   const [aiAnswer, setAiAnswer] = useState<ReturnType<typeof answerDemoQuestion> | null>(null);
 
   useEffect(() => {
+    let resolved: DemoProfileId = profile ?? 'admin';
     queueMicrotask(() => {
       try {
-        if (window.sessionStorage.getItem(DEMO_SESSION_KEY) === '1') {
-          setAuthed(true);
+        const saved = window.sessionStorage.getItem(DEMO_SESSION_KEY);
+        if (saved === '0' || saved === 'admin') {
+          resolved = saved;
+          setProfile(saved);
         }
       } catch {
         // ignore
       }
-      setState(loadDemoState());
+      setState(loadDemoState(resolved));
     });
-    return subscribeDemoState((next) => setState(next));
-  }, []);
+    return subscribeDemoState((next) => setState(next), activeProfile);
+  }, [activeProfile, profile]);
 
   const updateState = (updater: (cur: DemoState) => DemoState) => {
-    const next = updater(loadDemoState());
-    saveDemoState(next);
+    const next = updater(loadDemoState(activeProfile));
+    saveDemoState(next, activeProfile);
     setState(next);
   };
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (user.trim() === DEMO_ADMIN_USER && pass === DEMO_ADMIN_PASS) {
-      setAuthed(true);
+    const matched = authenticateDemoAccount(user, pass);
+    if (matched) {
+      setProfile(matched);
+      setState(loadDemoState(matched));
       setLoginErr(null);
       try {
-        window.sessionStorage.setItem(DEMO_SESSION_KEY, '1');
+        window.sessionStorage.setItem(DEMO_SESSION_KEY, matched);
       } catch {
         // ignore
       }
     } else {
       setLoginErr(t(lang, 'Invalid demo credentials'));
+    }
+  };
+
+  const handleLogout = () => {
+    setProfile(null);
+    setUser('');
+    setPass('');
+    try {
+      window.sessionStorage.removeItem(DEMO_SESSION_KEY);
+    } catch {
+      // ignore
     }
   };
 
@@ -223,7 +241,7 @@ export function DemoAdminClient() {
         return { ok: true, data: id };
       },
       deleteCategory: async (_cafe, categoryId) => {
-        const cur = loadDemoState();
+        const cur = loadDemoState(activeProfile);
         if (cur.items.some((i) => i.categoryId === categoryId && !i.deletedAt)) {
           return { ok: false, code: 'CATEGORY_NOT_EMPTY' };
         }
@@ -264,7 +282,7 @@ export function DemoAdminClient() {
         return { ok: true, data: id };
       },
       deleteVariant: async (_cafe, itemId, variantId) => {
-        const cur = loadDemoState();
+        const cur = loadDemoState(activeProfile);
         const item = cur.items.find((i) => i.id === itemId);
         if (!item || item.variants.length <= 1) {
           return { ok: false, code: 'NO_VARIANT' };
@@ -480,6 +498,7 @@ export function DemoAdminClient() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
           <span className="font-semibold">
             {t(lang, 'Demo mode — changes stay in this browser')}
+            {profile ? ` · ${DEMO_ACCOUNTS[profile].displayName}` : ''}
           </span>
           <div className="flex flex-wrap items-center gap-2">
             {(['en', 'hi', 'mr'] as const).map((l) => (
@@ -497,15 +516,24 @@ export function DemoAdminClient() {
             <button
               type="button"
               onClick={() => {
-                setState(resetDemoState());
+                setState(resetDemoState(activeProfile));
                 setToast(t(lang, 'Reset demo data'));
               }}
               className="rounded-lg border border-amber-400/50 px-2.5 py-1 font-semibold hover:bg-amber-900/50"
             >
               {t(lang, 'Reset demo data')}
             </button>
+            {profile && (
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="rounded-lg border border-amber-400/50 px-2.5 py-1 font-semibold hover:bg-amber-900/50"
+              >
+                {t(lang, 'Sign out')}
+              </button>
+            )}
             <Link
-              href="/demo"
+              href={`/demo?profile=${activeProfile}`}
               className="rounded-lg bg-[#e3a857] px-2.5 py-1 font-bold text-[#14100e]"
             >
               {t(lang, 'Guest view')}
@@ -514,13 +542,20 @@ export function DemoAdminClient() {
         </div>
       </div>
 
-      {!authed ? (
+      {!profile ? (
         <main className="mx-auto max-w-md p-6 pt-12">
           <Card className="space-y-4 border-[#43362e] bg-[#211a16]">
             <h1 className="text-2xl font-bold">{t(lang, 'Demo Admin')}</h1>
-            <p className="text-xs text-[#cdbcae]">
-              Demo login: <code>admin</code> / <code>admin123</code>
-            </p>
+            <div className="space-y-1 rounded-xl bg-[#14100e] p-3 text-xs text-[#cdbcae]">
+              <p>
+                <strong>Rushikesh kedar:</strong> ID <code>0</code> / Pass{' '}
+                <code>123456</code>
+              </p>
+              <p>
+                <strong>Admin:</strong> ID <code>admin</code> / Pass{' '}
+                <code>admin123</code>
+              </p>
+            </div>
             <form onSubmit={handleLogin} className="space-y-3">
               <input
                 type="text"

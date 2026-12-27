@@ -7,6 +7,26 @@ import {
 import type { SalesReport } from '@/server/reports';
 import type { StaffMenuCategory, StaffMenuItem } from '@/server/staff-menu';
 
+export type DemoProfileId = '0' | 'admin';
+
+export const DEMO_ACCOUNTS: Record<
+  DemoProfileId,
+  { id: DemoProfileId; password: string; displayName: string }
+> = {
+  '0': { id: '0', password: '123456', displayName: 'Rushikesh kedar' },
+  admin: { id: 'admin', password: 'admin123', displayName: 'Demo Admin' },
+};
+
+export function authenticateDemoAccount(
+  username: string,
+  password: string
+): DemoProfileId | null {
+  const key = username.trim() as DemoProfileId;
+  const acct = DEMO_ACCOUNTS[key];
+  if (!acct || acct.password !== password) return null;
+  return acct.id;
+}
+
 export const DEMO_STORAGE_KEY = 'alandi_demo_state_v1';
 export const DEMO_CHANNEL_NAME = 'alandi_demo_channel_v1';
 export const DEMO_ADMIN_USER = 'admin';
@@ -82,7 +102,11 @@ export interface DemoState {
   team: Array<{ name: string; role: string; active: boolean }>;
 }
 
-let memoryFallback: DemoState | null = null;
+const memoryFallback: Partial<Record<DemoProfileId, DemoState>> = {};
+
+function storageKeyFor(profile: DemoProfileId): string {
+  return `${DEMO_STORAGE_KEY}_${profile}`;
+}
 
 function shiftIst(ymd: string, deltaDays: number): string {
   const d = new Date(`${ymd}T12:00:00+05:30`);
@@ -123,7 +147,10 @@ function groupByWeekLocal(
     .map(([weekStart, v]) => ({ weekStart, ...v }));
 }
 
-export function createSeedDemoState(now = new Date()): DemoState {
+export function createSeedDemoState(
+  now = new Date(),
+  profile: DemoProfileId = 'admin'
+): DemoState {
   const categories: StaffMenuCategory[] = [
     { id: 'cat-chai', name: 'Chai & Coffee', sort: 0 },
     { id: 'cat-snacks', name: 'Sandwiches & Burgers', sort: 1 },
@@ -295,13 +322,14 @@ export function createSeedDemoState(now = new Date()): DemoState {
   // Seed 60 days of deterministic IST orders (>=48 orders, >=30 in last 14 days for suggestions)
   const today = todayIstDate(now);
   const orders: DemoOrder[] = [];
-  let token = 101;
+  const isRushikesh = profile === '0';
+  let token = isRushikesh ? 201 : 101;
 
   for (let dOffset = 59; dOffset >= 0; dOffset--) {
     const ymd = shiftIst(today, -dOffset);
     const countForDay = dOffset < 14 ? (dOffset % 2 === 0 ? 3 : 2) : dOffset % 3 === 0 ? 2 : 1;
     for (let k = 0; k < countForDay; k++) {
-      const hour = 10 + ((dOffset + k * 4) % 10); // 10..19 IST
+      const hour = 10 + ((dOffset + k * 4 + (isRushikesh ? 2 : 0)) % 10); // 10..19 IST
       const created = new Date(`${ymd}T${String(hour).padStart(2, '0')}:15:00+05:30`);
       const cooking = new Date(created.getTime() + 2 * 60_000);
       const ready = new Date(created.getTime() + (9 + (dOffset % 8)) * 60_000);
@@ -404,99 +432,138 @@ export function createSeedDemoState(now = new Date()): DemoState {
     categories,
     items,
     orders,
-    bookings: [
-      {
-        id: 'demo-bk-1',
-        guestName: 'Aarav',
-        guestPhone: '9876500001',
-        partySize: 4,
-        bookingTime: `${today} 19:30`,
-        status: 'pending',
-        createdAt: now.toISOString(),
-      },
-      {
-        id: 'demo-bk-2',
-        guestName: 'Sneha',
-        guestPhone: '9876500002',
-        partySize: 6,
-        bookingTime: `${shiftIst(today, 1)} 20:00`,
-        status: 'confirmed',
-        createdAt: now.toISOString(),
-      },
-    ],
+    bookings: isRushikesh
+      ? [
+          {
+            id: 'demo-bk-r1',
+            guestName: 'Rushikesh kedar',
+            guestPhone: '9876501111',
+            partySize: 5,
+            bookingTime: `${today} 18:30`,
+            status: 'pending',
+            createdAt: now.toISOString(),
+          },
+          {
+            id: 'demo-bk-r2',
+            guestName: 'Pranav',
+            guestPhone: '9876502222',
+            partySize: 3,
+            bookingTime: `${shiftIst(today, 1)} 20:30`,
+            status: 'confirmed',
+            createdAt: now.toISOString(),
+          },
+        ]
+      : [
+          {
+            id: 'demo-bk-1',
+            guestName: 'Aarav',
+            guestPhone: '9876500001',
+            partySize: 4,
+            bookingTime: `${today} 19:30`,
+            status: 'pending',
+            createdAt: now.toISOString(),
+          },
+          {
+            id: 'demo-bk-2',
+            guestName: 'Sneha',
+            guestPhone: '9876500002',
+            partySize: 6,
+            bookingTime: `${shiftIst(today, 1)} 20:00`,
+            status: 'confirmed',
+            createdAt: now.toISOString(),
+          },
+        ],
     settings: {
-      name: 'Demo Cafe',
+      name: isRushikesh ? 'Demo Cafe — Rushikesh kedar' : 'Demo Cafe',
       openHour: 9,
       closeHour: 23,
       closedWeekday: null,
       takingOrders: true,
-      upiId: 'democafe@upi',
+      upiId: isRushikesh ? 'rushikesh@upi' : 'democafe@upi',
     },
-    team: [
-      { name: 'Demo Owner', role: 'owner', active: true },
-      { name: 'Demo Manager', role: 'manager', active: true },
-      { name: 'Demo Kitchen', role: 'kitchen', active: true },
-    ],
+    team: isRushikesh
+      ? [
+          { name: 'Rushikesh kedar (ID: 0)', role: 'owner', active: true },
+          { name: 'Aarav', role: 'manager', active: true },
+          { name: 'Kiran', role: 'kitchen', active: true },
+        ]
+      : [
+          { name: 'Demo Owner (admin)', role: 'owner', active: true },
+          { name: 'Demo Manager', role: 'manager', active: true },
+          { name: 'Demo Kitchen', role: 'kitchen', active: true },
+        ],
   };
 }
 
-export function loadDemoState(): DemoState {
+export function loadDemoState(profile: DemoProfileId = 'admin'): DemoState {
   if (typeof window === 'undefined') {
-    return memoryFallback ?? createSeedDemoState();
+    return memoryFallback[profile] ?? createSeedDemoState(new Date(), profile);
   }
+  const key = storageKeyFor(profile);
   try {
-    const raw = window.localStorage.getItem(DEMO_STORAGE_KEY);
+    const raw = window.localStorage.getItem(key);
     if (raw) {
       const parsed = JSON.parse(raw) as DemoState;
       if (parsed && Array.isArray(parsed.items) && Array.isArray(parsed.orders)) {
-        memoryFallback = parsed;
+        memoryFallback[profile] = parsed;
         return parsed;
       }
     }
   } catch {
     // localStorage unavailable; fall through to memory fallback
   }
-  if (!memoryFallback) {
-    memoryFallback = createSeedDemoState();
-    saveDemoState(memoryFallback);
+  if (!memoryFallback[profile]) {
+    memoryFallback[profile] = createSeedDemoState(new Date(), profile);
+    saveDemoState(memoryFallback[profile]!, profile);
   }
-  return memoryFallback;
+  return memoryFallback[profile]!;
 }
 
-export function saveDemoState(next: DemoState): void {
-  memoryFallback = next;
+export function saveDemoState(
+  next: DemoState,
+  profile: DemoProfileId = 'admin'
+): void {
+  memoryFallback[profile] = next;
   if (typeof window === 'undefined') return;
   try {
-    window.localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(next));
+    window.localStorage.setItem(storageKeyFor(profile), JSON.stringify(next));
   } catch {
     // ignore storage quota/privacy errors
   }
   try {
     const ch = new BroadcastChannel(DEMO_CHANNEL_NAME);
-    ch.postMessage({ type: 'sync' });
+    ch.postMessage({ type: 'sync', profile });
     ch.close();
   } catch {
     // BroadcastChannel not supported
   }
 }
 
-export function resetDemoState(): DemoState {
-  const fresh = createSeedDemoState();
-  saveDemoState(fresh);
+export function resetDemoState(profile: DemoProfileId = 'admin'): DemoState {
+  const fresh = createSeedDemoState(new Date(), profile);
+  saveDemoState(fresh, profile);
   return fresh;
 }
 
-export function subscribeDemoState(cb: (state: DemoState) => void): () => void {
+export function subscribeDemoState(
+  cb: (state: DemoState) => void,
+  profile: DemoProfileId = 'admin'
+): () => void {
   if (typeof window === 'undefined') return () => {};
+  const key = storageKeyFor(profile);
   let ch: BroadcastChannel | null = null;
   try {
     ch = new BroadcastChannel(DEMO_CHANNEL_NAME);
-    ch.onmessage = () => cb(loadDemoState());
+    ch.onmessage = (ev) => {
+      if (!ev.data?.profile || ev.data.profile === profile) {
+        cb(loadDemoState(profile));
+      }
+    };
   } catch {
     ch = null;
   }
   const onStorage = (e: StorageEvent) => {
-    if (e.key === DEMO_STORAGE_KEY) cb(loadDemoState());
+    if (e.key === key) cb(loadDemoState(profile));
   };
   window.addEventListener('storage', onStorage);
   return () => {
@@ -795,7 +862,8 @@ export function placeDemoOrder(
     payMethod: 'cash' | 'upi';
     totalPaise: number;
     items: DemoOrderItem[];
-  }
+  },
+  profile: DemoProfileId = 'admin'
 ): { nextState: DemoState; order: DemoOrder } {
   const token = Math.max(100, ...state.orders.map((o) => o.token)) + 1;
   const now = Date.now();
@@ -827,7 +895,7 @@ export function placeDemoOrder(
     ...state,
     orders: [order, ...state.orders],
   };
-  saveDemoState(nextState);
+  saveDemoState(nextState, profile);
   return { nextState, order };
 }
 

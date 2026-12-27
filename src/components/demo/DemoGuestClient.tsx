@@ -14,6 +14,7 @@ import {
   saveDemoState,
   subscribeDemoState,
   type DemoOrder,
+  type DemoProfileId,
   type DemoState,
 } from '@/lib/demo-store';
 import { t, type Lang } from '@/lib/i18n';
@@ -34,7 +35,10 @@ interface CartLine {
 
 export function DemoGuestClient() {
   const [lang, setLang] = useState<Lang>('en');
-  const [state, setState] = useState<DemoState>(() => createSeedDemoState());
+  const [activeProfile, setActiveProfile] = useState<DemoProfileId>('admin');
+  const [state, setState] = useState<DemoState>(() =>
+    createSeedDemoState(new Date(), 'admin')
+  );
   const [hydrated, setHydrated] = useState(false);
   const [catFilter, setCatFilter] = useState<string>('all');
   const [cart, setCart] = useState<CartLine[]>([]);
@@ -54,12 +58,22 @@ export function DemoGuestClient() {
   const [bkTime, setBkTime] = useState('19:30');
 
   useEffect(() => {
+    let target: DemoProfileId = activeProfile;
     queueMicrotask(() => {
-      setState(loadDemoState());
+      try {
+        const p = new URLSearchParams(window.location.search).get('profile');
+        if (p === '0' || p === 'admin') {
+          target = p;
+          setActiveProfile(p);
+        }
+      } catch {
+        // ignore
+      }
+      setState(loadDemoState(target));
       setHydrated(true);
     });
-    return subscribeDemoState((next) => setState(next));
-  }, []);
+    return subscribeDemoState((next) => setState(next), activeProfile);
+  }, [activeProfile]);
 
   const visibleItems = useMemo(
     () =>
@@ -139,7 +153,7 @@ export function DemoGuestClient() {
         lineTotalPaise: (l.unitPaise + l.addonPaise) * l.qty,
         addons: l.addonNames,
       })),
-    });
+    }, activeProfile);
     setState(nextState);
     setCart([]);
     setActiveOrderId(order.id);
@@ -162,7 +176,7 @@ export function DemoGuestClient() {
           : o
       ),
     };
-    saveDemoState(next);
+    saveDemoState(next, activeProfile);
     setState(next);
   };
 
@@ -187,7 +201,7 @@ export function DemoGuestClient() {
         ...state.bookings,
       ],
     };
-    saveDemoState(next);
+    saveDemoState(next, activeProfile);
     setState(next);
     setBkName('');
     setBkPhone('');
@@ -202,6 +216,25 @@ export function DemoGuestClient() {
             {t(lang, 'Demo mode — changes stay in this browser')}
           </span>
           <div className="flex flex-wrap items-center gap-2">
+            {(['admin', '0'] as const).map((p) => (
+              <button
+                key={p}
+                type="button"
+                onClick={() => {
+                  setActiveProfile(p);
+                  setState(loadDemoState(p));
+                  setCart([]);
+                  setActiveOrderId(null);
+                }}
+                className={`rounded-lg px-2 py-1 font-bold ${
+                  activeProfile === p
+                    ? 'bg-[#2eb872] text-[#0c1a12]'
+                    : 'bg-[#211a16]'
+                }`}
+              >
+                {p === '0' ? 'Rushikesh (0)' : 'Admin'}
+              </button>
+            ))}
             {(['en', 'hi', 'mr'] as const).map((l) => (
               <button
                 key={l}
@@ -217,7 +250,7 @@ export function DemoGuestClient() {
             <button
               type="button"
               onClick={() => {
-                setState(resetDemoState());
+                setState(resetDemoState(activeProfile));
                 setCart([]);
                 setActiveOrderId(null);
                 setToast(t(lang, 'Reset demo data'));
