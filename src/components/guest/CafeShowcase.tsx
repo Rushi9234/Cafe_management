@@ -29,6 +29,7 @@ export interface CafeShowcaseProps {
   menu: CafeMenuData;
   lang: Lang;
   initialTable: number | null;
+  initialTableSig: string | null;
   labels: Record<string, string>;
 }
 
@@ -39,9 +40,11 @@ export function CafeShowcase({
   menu,
   lang,
   initialTable,
+  initialTableSig,
   labels,
 }: CafeShowcaseProps) {
   const router = useRouter();
+  const hasSignedTable = initialTable !== null && initialTableSig !== null;
   const cartStorageKey = `alandi_cart_${theme.slug}`;
   const favStorageKey = `alandi_fav_${theme.slug}`;
 
@@ -64,9 +67,11 @@ export function CafeShowcase({
   const [idemKey, setIdemKey] = useState<string>(() =>
     typeof crypto !== 'undefined' ? crypto.randomUUID() : '00000000-0000-4000-8000-000000000000'
   );
-  const [mode, setMode] = useState<'dine_in' | 'pickup' | 'delivery'>('dine_in');
-  const [tableNo, setTableNo] = useState<number>(initialTable ?? 1);
-  const [tableConfirmed, setTableConfirmed] = useState<boolean>(initialTable === null);
+  const [mode, setMode] = useState<'dine_in' | 'pickup' | 'delivery'>(
+    hasSignedTable ? 'dine_in' : 'pickup'
+  );
+  const [tableNo] = useState<number>(initialTable ?? 1);
+  const [tableConfirmed, setTableConfirmed] = useState<boolean>(!hasSignedTable);
   const [guestName, setGuestName] = useState('');
   const [guestPhone, setGuestPhone] = useState('');
   const [address, setAddress] = useState('');
@@ -284,6 +289,7 @@ export function CafeShowcase({
       mode,
       pay,
       table: mode === 'dine_in' ? tableNo : null,
+      tableSig: mode === 'dine_in' ? initialTableSig ?? '' : '',
       name: guestName,
       phone: guestPhone,
       address,
@@ -826,36 +832,27 @@ export function CafeShowcase({
                 value={mode}
                 onChange={setMode}
                 options={[
-                  { value: 'dine_in', label: labels['Dine in'] },
+                  ...(hasSignedTable
+                    ? [{ value: 'dine_in' as const, label: labels['Dine in'] }]
+                    : []),
                   { value: 'pickup', label: labels.Pickup },
                   ...(menu.deliveryOn
                     ? [{ value: 'delivery' as const, label: labels.Delivery }]
                     : []),
                 ]}
               />
+              {!hasSignedTable ? (
+                <p className="text-xs text-[var(--mut)]">
+                  {labels['Scan the QR on your table']}
+                </p>
+              ) : null}
             </div>
 
-            {mode === 'dine_in' ? (
+            {mode === 'dine_in' && hasSignedTable ? (
               <div className="space-y-2">
-                <label className="block text-sm font-semibold">
-                  {labels.Table}
-                  <select
-                    value={tableNo}
-                    onChange={(e) => {
-                      setTableNo(Number(e.target.value));
-                      setTableConfirmed(true);
-                    }}
-                    className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--line)] bg-[var(--soft2)] px-3"
-                  >
-                    {Array.from({ length: menu.tableCount }, (_, i) => i + 1).map(
-                      (n) => (
-                        <option key={n} value={n}>
-                          {labels['Table {n}'].replace('{n}', String(n))}
-                        </option>
-                      )
-                    )}
-                  </select>
-                </label>
+                <p className="text-sm font-semibold">
+                  {labels['Table {n}'].replace('{n}', String(tableNo))}
+                </p>
                 {!tableConfirmed ? (
                   <label className="flex min-h-[44px] items-center gap-2 rounded-xl bg-[var(--soft2)] px-3 text-sm font-semibold">
                     <input

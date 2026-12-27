@@ -31,6 +31,8 @@ vi.mock('@/server/env', () => ({
 
 import { getOrderByTrackKey, placeOrder } from '@/server/orders';
 
+import { signTableToken } from '@/server/table-sig';
+
 describe('cart reconciliation and guest orders', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -104,7 +106,8 @@ describe('cart reconciliation and guest orders', () => {
   });
 
   it('enforces dual rate limits (browser + network) and calls place_order', async () => {
-    mockMaybeSingle.mockResolvedValue({ data: { id: 'cafe-uuid' }, error: null });
+    const secret = 'test_table_secret_123';
+    mockMaybeSingle.mockResolvedValue({ data: { id: 'cafe-uuid', table_secret: secret }, error: null });
     mockRpc
       .mockResolvedValueOnce({ data: true, error: null }) // order_browser
       .mockResolvedValueOnce({ data: true, error: null }) // order_net
@@ -120,6 +123,7 @@ describe('cart reconciliation and guest orders', () => {
         mode: 'dine_in',
         pay: 'counter',
         table: 4,
+        tableSig: signTableToken('bombay', 4, secret),
         lines: [{ item: menu[0].id, variant: menu[0].variants[0].id, addons: [], qty: 1 }],
       },
       { browserId: 'browser-1', ip: '1.2.3.4' }
@@ -139,7 +143,8 @@ describe('cart reconciliation and guest orders', () => {
   });
 
   it('maps CLOSED error and rejects non-UUID trackKey lookups', async () => {
-    mockMaybeSingle.mockResolvedValue({ data: { id: 'cafe-uuid' }, error: null });
+    const secret = 'test_table_secret_123';
+    mockMaybeSingle.mockResolvedValue({ data: { id: 'cafe-uuid', table_secret: secret }, error: null });
     mockRpc
       .mockResolvedValueOnce({ data: true, error: null })
       .mockResolvedValueOnce({ data: true, error: null })
@@ -153,6 +158,7 @@ describe('cart reconciliation and guest orders', () => {
           mode: 'dine_in',
           pay: 'counter',
           table: 2,
+          tableSig: signTableToken('bombay', 2, secret),
           lines: [{ item: menu[0].id, variant: menu[0].variants[0].id, addons: [], qty: 1 }],
         },
         { browserId: 'browser-1', ip: '1.2.3.4' }

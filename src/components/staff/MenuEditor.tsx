@@ -12,6 +12,7 @@ import { Card } from '@/components/ui/Card';
 import { Toast } from '@/components/ui/Toast';
 import type { Lang } from '@/lib/i18n';
 import { formatPaise, rupeesToPaise } from '@/lib/money';
+import { shrinkImageInBrowser } from '@/lib/image-resize';
 import type { MenuItem } from '@/server/menu';
 
 export interface MenuEditorProps {
@@ -42,15 +43,21 @@ export function MenuEditor({
   const handlePhotoUpload = async (file: File | undefined) => {
     if (!file) return;
     setUploading(true);
-    const fd = new FormData();
-    fd.append('photo', file);
-    const res = await uploadPhotoAction(cafeSlug, fd);
-    setUploading(false);
-    if (res.ok && res.data) {
-      setNewPhoto(res.data);
-      setToast(labels.Saved);
-    } else {
+    try {
+      const shrunk = await shrinkImageInBrowser(file, 1600, 2 * 1024 * 1024);
+      const fd = new FormData();
+      fd.append('photo', shrunk);
+      const res = await uploadPhotoAction(cafeSlug, fd);
+      if (res.ok && res.data) {
+        setNewPhoto(res.data);
+        setToast(labels.Saved);
+      } else {
+        setToast(labels['Try again']);
+      }
+    } catch {
       setToast(labels['Try again']);
+    } finally {
+      setUploading(false);
     }
   };
 

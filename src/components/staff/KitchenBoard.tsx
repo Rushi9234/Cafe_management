@@ -1,7 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { markPaidAction, moveOrderAction } from '@/app/staff/[cafe]/actions';
+import {
+  handOverOrderAction,
+  markPaidAction,
+  moveOrderAction,
+} from '@/app/staff/[cafe]/actions';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Toast } from '@/components/ui/Toast';
@@ -53,6 +57,9 @@ export function KitchenBoard({
   const [toast, setToast] = useState<string | null>(null);
   const [rejectingId, setRejectingId] = useState<string | null>(null);
   const [reason, setReason] = useState('');
+  const [handoverId, setHandoverId] = useState<string | null>(null);
+  const [handoverCode, setHandoverCode] = useState('');
+  const [overrideReason, setOverrideReason] = useState('');
   const [nowMs, setNowMs] = useState(() => Date.now());
   const etagRef = useRef<string | null>(null);
   const knownIdsRef = useRef<Set<string>>(new Set(initialOrders.map((o) => o.id)));
@@ -126,6 +133,30 @@ export function KitchenBoard({
     }
     setRejectingId(null);
     setReason('');
+    await poll();
+  };
+
+  const handleHandoverSubmit = async (orderId: string) => {
+    const res = await handOverOrderAction(cafeSlug, {
+      orderId,
+      code: handoverCode,
+      overrideReason,
+    });
+    if (!res.ok) {
+      setToast(
+        res.code === 'BAD_CODE'
+          ? labels['Wrong code']
+          : res.code === 'RATE_LIMITED'
+            ? labels['Too many attempts. Try again later.']
+            : res.code === 'ALREADY_MOVED'
+              ? labels['Already moved']
+              : labels['Try again']
+      );
+      return;
+    }
+    setHandoverId(null);
+    setHandoverCode('');
+    setOverrideReason('');
     await poll();
   };
 
@@ -227,6 +258,18 @@ export function KitchenBoard({
                         ))}
                       </ul>
 
+                      {o.mode !== 'dine_in' && o.guestName ? (
+                        <div className="rounded-lg bg-[#33281f] px-2.5 py-1.5 text-xs text-[#fff7ee]">
+                          <p className="font-semibold">{o.guestName}</p>
+                          {o.mode === 'delivery' ? (
+                            <>
+                              {o.guestPhone ? <p>{o.guestPhone}</p> : null}
+                              {o.address ? <p>{o.address}</p> : null}
+                            </>
+                          ) : null}
+                        </div>
+                      ) : null}
+
                       {o.note ? (
                         <p className="rounded-lg bg-[#33281f] px-2.5 py-1.5 text-xs text-[#ffc21a]">
                           {o.note}
@@ -252,7 +295,41 @@ export function KitchenBoard({
                         ) : null}
                       </div>
 
-                      {rejectingId === o.id ? (
+                      {handoverId === o.id ? (
+                        <div className="space-y-2">
+                          <input
+                            type="text"
+                            inputMode="numeric"
+                            maxLength={4}
+                            value={handoverCode}
+                            onChange={(e) => setHandoverCode(e.target.value)}
+                            placeholder={labels['4-digit code']}
+                            aria-label={labels['4-digit code']}
+                            className="min-h-[44px] w-full rounded-xl border border-[#43362e] bg-[#14100e] px-3"
+                          />
+                          {canMarkPaid ? (
+                            <input
+                              type="text"
+                              value={overrideReason}
+                              onChange={(e) => setOverrideReason(e.target.value)}
+                              placeholder={labels['Override reason']}
+                              aria-label={labels['Override reason']}
+                              className="min-h-[44px] w-full rounded-xl border border-[#43362e] bg-[#14100e] px-3"
+                            />
+                          ) : null}
+                          <div className="flex gap-2">
+                            <Button
+                              variant="primary"
+                              onClick={() => void handleHandoverSubmit(o.id)}
+                            >
+                              {labels['Hand over']}
+                            </Button>
+                            <Button variant="ghost" onClick={() => setHandoverId(null)}>
+                              {labels.Close}
+                            </Button>
+                          </div>
+                        </div>
+                      ) : rejectingId === o.id ? (
                         <div className="space-y-2">
                           <input
                             type="text"
@@ -296,7 +373,15 @@ export function KitchenBoard({
                           {o.status === 'ready' ? (
                             <Button
                               variant="primary"
-                              onClick={() => handleMove(o.id, 'ready', 'done')}
+                              onClick={() => {
+                                if (o.mode === 'dine_in') {
+                                  void handleMove(o.id, 'ready', 'done');
+                                } else {
+                                  setHandoverId(o.id);
+                                  setHandoverCode('');
+                                  setOverrideReason('');
+                                }
+                              }}
                             >
                               {labels['Hand over']}
                             </Button>

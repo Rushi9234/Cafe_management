@@ -3,6 +3,7 @@
 import { AppError } from '@/lib/errors';
 import { uploadDishPhoto } from '@/server/photos';
 import {
+  handOverOrder,
   markOrderPaid,
   moveKitchenOrder,
   saveMenuItem,
@@ -29,6 +30,18 @@ export async function moveOrderAction(
 ): Promise<ActionResult<string>> {
   try {
     const status = await moveKitchenOrder(cafeSlug, payload);
+    return { ok: true, data: status };
+  } catch (err) {
+    return fail(err);
+  }
+}
+
+export async function handOverOrderAction(
+  cafeSlug: string,
+  payload: unknown
+): Promise<ActionResult<string>> {
+  try {
+    const status = await handOverOrder(cafeSlug, payload);
     return { ok: true, data: status };
   } catch (err) {
     return fail(err);

@@ -26,6 +26,7 @@ export default async function CafePage({
   const menu = await getCafeMenu(theme.slug);
   const parsedTable = Number.parseInt(sp.table ?? '', 10);
   let initialTable: number | null = null;
+  let initialTableSig: string | null = null;
   if (
     Number.isInteger(parsedTable) &&
     parsedTable >= 1 &&
@@ -41,9 +42,8 @@ export default async function CafePage({
         .maybeSingle();
       if (cafeRow?.table_secret && verifyTableToken(theme.slug, parsedTable, cafeRow.table_secret, sp.sig)) {
         initialTable = parsedTable;
+        initialTableSig = sp.sig ?? null;
       }
-    } else {
-      initialTable = parsedTable;
     }
   }
 
@@ -91,6 +91,7 @@ export default async function CafePage({
     'Table',
     'Table {n}',
     'Confirm table {n}',
+    'Scan the QR on your table',
     'Your name',
     'Phone',
     'Address',
@@ -137,6 +138,7 @@ export default async function CafePage({
       menu={menu}
       lang={lang}
       initialTable={initialTable}
+      initialTableSig={initialTableSig}
       labels={labels}
     />
   );

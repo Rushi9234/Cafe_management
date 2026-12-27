@@ -43,6 +43,7 @@ export const placeOrderSchema = z
     mode: orderModeSchema,
     pay: payMethodSchema,
     table: z.number().int().min(1).max(200).nullable().optional(),
+    tableSig: z.string().trim().optional().default(''),
     name: z.string().trim().max(60).optional().default(''),
     phone: z.string().trim().optional().default(''),
     address: z.string().trim().max(240).optional().default(''),
@@ -51,11 +52,11 @@ export const placeOrderSchema = z
   })
   .superRefine((data, ctx) => {
     if (data.mode === 'dine_in') {
-      if (data.table == null) {
+      if (data.table == null || !data.tableSig) {
         ctx.addIssue({
           code: 'custom',
           path: ['table'],
-          message: 'Choose your table.',
+          message: 'Scan the QR on your table',
         });
       }
       return;

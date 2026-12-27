@@ -45,6 +45,10 @@ export default async function StaffOrdersPage({
     'Already moved',
     'Try again',
     'Check your UPI app before marking paid.',
+    '4-digit code',
+    'Override reason',
+    'Wrong code',
+    'Too many attempts. Try again later.',
   ];
   const labels: Record<string, string> = {};
   for (const k of keys) labels[k] = t(auth.lang, k);

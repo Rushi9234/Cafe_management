@@ -27,11 +27,22 @@ Multi-cafe ordering, kitchen operations, owner analytics, and read-only AI insig
 ## 2. Database Setup (Supabase)
 
 1. In Supabase Dashboard → **Authentication → Providers**, disable **public sign-ups** (staff are invited only).
-2. In Supabase Dashboard → **Storage**, create a public bucket named `menu-photos`.
-3. In Supabase Dashboard → **SQL Editor**, run the three migrations **in order**:
+2. In Supabase Dashboard → **Authentication → URL Configuration**:
+   - **Site URL:** `https://your-domain.vercel.app` (or `http://localhost:3000` locally)
+   - **Redirect URLs:**
+     - `https://your-domain.vercel.app/staff/auth/confirm`
+     - `https://your-domain.vercel.app/staff/set-password`
+     - `http://localhost:3000/staff/auth/confirm`
+     - `http://localhost:3000/staff/set-password`
+3. In Supabase Dashboard → **Authentication → Email Templates**:
+   - **Invite user:** `{{ .SiteURL }}/staff/auth/confirm?token_hash={{ .TokenHash }}&type=invite&next=/staff/set-password`
+   - **Reset password:** `{{ .SiteURL }}/staff/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/staff/set-password`
+4. In Supabase Dashboard → **Storage**, create a public bucket named `menu-photos`.
+5. In Supabase Dashboard → **SQL Editor**, run the four migrations **in order**:
    1. `supabase/migrations/0001_init.sql`
    2. `supabase/migrations/0002_operations.sql`
    3. `supabase/migrations/0003_analytics_and_hardening.sql`
+   4. `supabase/migrations/0004_menu_and_fixes.sql`
 4. Seed cafes and initial menus (prices converted from rupees to paise; `taking_orders` stays `false`):
    ```bash
    npx tsx --env-file=.env.local scripts/seed.ts

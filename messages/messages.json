@@ -207,7 +207,18 @@
   "Assistant not connected": "Assistant not connected",
   "I cannot answer that from your data": "I cannot answer that from your data",
   "What sold best this week?": "What sold best this week?",
-  "Ask": "Ask"
+  "Ask": "Ask",
+  "Confirm to continue": "Confirm to continue",
+  "This link is invalid or has expired.": "This link is invalid or has expired.",
+  "Send a new link": "Send a new link",
+  "Set password": "Set password",
+  "Confirm password": "Confirm password",
+  "Passwords do not match.": "Passwords do not match.",
+  "Password must be at least 12 characters.": "Password must be at least 12 characters.",
+  "Scan the QR on your table": "Scan the QR on your table",
+  "4-digit code": "4-digit code",
+  "Override reason": "Override reason",
+  "Wrong code": "Wrong code"
  },
  "hi": {
   "Guest": "ग्राहक",
@@ -417,7 +428,18 @@
   "Assistant not connected": "असिस्टेंट जुड़ा नहीं है",
   "I cannot answer that from your data": "मैं आपके डेटा से इसका उत्तर नहीं दे सकता",
   "What sold best this week?": "इस सप्ताह सबसे ज़्यादा क्या बिका?",
-  "Ask": "पूछें"
+  "Ask": "पूछें",
+  "Confirm to continue": "आगे बढ़ने के लिए पुष्टि करें",
+  "This link is invalid or has expired.": "यह लिंक अमान्य है या समाप्त हो गया है।",
+  "Send a new link": "नया लिंक भेजें",
+  "Set password": "पासवर्ड सेट करें",
+  "Confirm password": "पासवर्ड की पुष्टि करें",
+  "Passwords do not match.": "पासवर्ड मेल नहीं खाते।",
+  "Password must be at least 12 characters.": "पासवर्ड कम से कम 12 अक्षरों का होना चाहिए।",
+  "Scan the QR on your table": "अपनी टेबल पर लगा QR स्कैन करें",
+  "4-digit code": "4 अंकों का कोड",
+  "Override reason": "ओवरराइड कारण",
+  "Wrong code": "गलत कोड"
  },
  "mr": {
   "Guest": "ग्राहक",
@@ -627,6 +649,17 @@
   "Assistant not connected": "असिस्टंट जोडलेला नाही",
   "I cannot answer that from your data": "मी तुमच्या डेटामधून याचे उत्तर देऊ शकत नाही",
   "What sold best this week?": "या आठवड्यात सर्वाधिक काय विकले गेले?",
-  "Ask": "विचारा"
+  "Ask": "विचारा",
+  "Confirm to continue": "पुढे जाण्यासाठी निश्चित करा",
+  "This link is invalid or has expired.": "ही लिंक अवैध आहे किंवा कालबाह्य झाली आहे.",
+  "Send a new link": "नवीन लिंक पाठवा",
+  "Set password": "पासवर्ड सेट करा",
+  "Confirm password": "पासवर्ड निश्चित करा",
+  "Passwords do not match.": "पासवर्ड जुळत नाहीत.",
+  "Password must be at least 12 characters.": "पासवर्ड किमान 12 वर्णांचा असावा.",
+  "Scan the QR on your table": "तुमच्या टेबलावरील QR स्कॅन करा",
+  "4-digit code": "4 अंकी कोड",
+  "Override reason": "ओव्हरराइड कारण",
+  "Wrong code": "चुकीचा कोड"
  }
 }

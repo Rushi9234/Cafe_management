@@ -5,11 +5,16 @@ import { AppError, mapDbError } from '@/lib/errors';
 import { requireStaff } from './auth';
 import { getSupabaseAdmin } from './db';
 
+import { assertRateOk, hashNetworkKey } from './rate';
+
 export interface BoardOrder {
   id: string;
   token: number;
   mode: 'dine_in' | 'pickup' | 'delivery';
   tableNo: number | null;
+  guestName: string;
+  guestPhone: string;
+  address: string;
   status: 'new' | 'cooking' | 'ready';
   pay: 'counter' | 'upi';
   paidAt: string | null;
@@ -27,7 +32,7 @@ export async function getKitchenBoard(cafeSlug: string): Promise<BoardOrder[]> {
   const { data, error } = await admin
     .from('orders')
     .select(
-      'id, token, mode, table_no, status, pay, paid_at, total, note, created_at, updated_at, order_items(name, options, qty)'
+      'id, token, mode, table_no, guest_name, guest_phone, address, status, pay, paid_at, total, note, created_at, updated_at, order_items(name, options, qty)'
     )
     .eq('cafe_id', staff.cafeId)
     .in('status', ['new', 'cooking', 'ready'])
@@ -40,6 +45,9 @@ export async function getKitchenBoard(cafeSlug: string): Promise<BoardOrder[]> {
     token: o.token,
     mode: o.mode,
     tableNo: o.table_no,
+    guestName: o.mode === 'dine_in' ? '' : o.guest_name ?? '',
+    guestPhone: o.mode === 'delivery' ? o.guest_phone ?? '' : '',
+    address: o.mode === 'delivery' ? o.address ?? '' : '',
     status: o.status,
     pay: o.pay,
     paidAt: o.paid_at,
@@ -93,6 +101,49 @@ export async function moveKitchenOrder(
     p_reason: parsed.data.reason,
   });
 
+  if (error) throw mapDbError(error);
+  return String(data);
+}
+
+const handoverSchema = z.object({
+  orderId: z.string().uuid(),
+  code: z.string().trim().max(10).optional().default(''),
+  overrideReason: z.string().trim().max(160).optional().default(''),
+});
+
+export async function handOverOrder(
+  cafeSlug: string,
+  input: unknown
+): Promise<string> {
+  const staff = await requireStaff(cafeSlug, 'kitchen');
+  const parsed = handoverSchema.safeParse(input);
+  if (!parsed.success) {
+    throw new AppError('BAD_INPUT', undefined, 400);
+  }
+
+  await assertRateOk(
+    hashNetworkKey('handover', `${staff.cafeId}:${parsed.data.orderId}`),
+    5,
+    600
+  );
+
+  const admin = getSupabaseAdmin();
+  const { data: order } = await admin
+    .from('orders')
+    .select('cafe_id')
+    .eq('id', parsed.data.orderId)
+    .maybeSingle();
+
+  if (!order || order.cafe_id !== staff.cafeId) {
+    throw new AppError('NOT_FOUND', undefined, 404);
+  }
+
+  const { data, error } = await admin.rpc('handover_order', {
+    p_user: staff.userId,
+    p_order: parsed.data.orderId,
+    p_code: parsed.data.code,
+    p_override_reason: parsed.data.overrideReason,
+  });
   if (error) throw mapDbError(error);
   return String(data);
 }
@@ -194,66 +245,28 @@ export async function saveMenuItem(
   const data = parsed.data;
   const admin = getSupabaseAdmin();
 
-  if (data.id) {
-    const { error } = await admin
-      .from('items')
-      .update({
-        category_id: data.categoryId,
-        name: data.name,
-        description: data.description,
-        photo: data.photo,
-        is_best: data.isBest,
-        is_special: data.isSpecial,
-        is_veg: data.isVeg,
-        has_jain: data.hasJain,
-        has_egg: data.hasEgg,
-        has_nuts: data.hasNuts,
-        has_milk: data.hasMilk,
-      })
-      .eq('id', data.id)
-      .eq('cafe_id', staff.cafeId);
-    if (error) throw mapDbError(error);
-    revalidateTag(`menu:${cafeSlug}`, 'max');
-    return data.id;
-  }
-
-  const { data: created, error } = await admin
-    .from('items')
-    .insert({
-      cafe_id: staff.cafeId,
-      category_id: data.categoryId,
-      name: data.name,
-      description: data.description,
-      photo: data.photo,
-      is_best: data.isBest,
-      is_special: data.isSpecial,
-      is_veg: data.isVeg,
-      has_jain: data.hasJain,
-      has_egg: data.hasEgg,
-      has_nuts: data.hasNuts,
-      has_milk: data.hasMilk,
-    })
-    .select('id')
-    .single();
-  if (error || !created) throw mapDbError(error);
-
-  if (data.pricePaise != null) {
-    await admin.from('variants').insert({
-      item_id: created.id,
-      name: data.variantName,
-      price: data.pricePaise,
-    });
-  }
-
-  await admin.from('audit_log').insert({
-    cafe_id: staff.cafeId,
-    user_id: staff.userId,
-    action: 'item_create',
-    details: { item_id: created.id, name: data.name },
+  const { data: itemId, error } = await admin.rpc('save_menu_item', {
+    p_user: staff.userId,
+    p_cafe: staff.cafeId,
+    p_item: data.id ?? null,
+    p_category: data.categoryId,
+    p_name: data.name,
+    p_description: data.description,
+    p_photo: data.photo,
+    p_is_best: data.isBest,
+    p_is_special: data.isSpecial,
+    p_is_veg: data.isVeg,
+    p_has_jain: data.hasJain,
+    p_has_egg: data.hasEgg,
+    p_has_nuts: data.hasNuts,
+    p_has_milk: data.hasMilk,
+    p_variant_name: data.variantName,
+    p_price: data.pricePaise ?? null,
   });
 
+  if (error || !itemId) throw mapDbError(error);
   revalidateTag(`menu:${cafeSlug}`, 'max');
-  return created.id;
+  return String(itemId);
 }
 
 export async function softDeleteMenuItem(

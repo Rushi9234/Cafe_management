@@ -22,6 +22,12 @@ export type AppErrorCode =
   | 'UNAUTHORIZED'
   | 'NOT_FOUND'
   | 'BAD_INPUT'
+  | 'BAD_CODE'
+  | 'BAD_CATEGORY'
+  | 'BAD_PHOTO'
+  | 'NO_VARIANT'
+  | 'CATEGORY_NOT_EMPTY'
+  | 'CONFLICT'
   | 'UNKNOWN';
 
 const KNOWN_CODES: ReadonlySet<string> = new Set<AppErrorCode>([
@@ -48,6 +54,12 @@ const KNOWN_CODES: ReadonlySet<string> = new Set<AppErrorCode>([
   'UNAUTHORIZED',
   'NOT_FOUND',
   'BAD_INPUT',
+  'BAD_CODE',
+  'BAD_CATEGORY',
+  'BAD_PHOTO',
+  'NO_VARIANT',
+  'CATEGORY_NOT_EMPTY',
+  'CONFLICT',
 ]);
 
 export class AppError extends Error {

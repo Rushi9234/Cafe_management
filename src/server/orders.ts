@@ -4,6 +4,7 @@ import { AppError, mapDbError } from '@/lib/errors';
 import { placeOrderSchema } from '@/lib/schemas';
 import { getSupabaseAdmin } from './db';
 import { assertRateOk, hashNetworkKey } from './rate';
+import { verifyTableToken } from './table-sig';
 
 export interface PlaceOrderResult {
   orderId: string;
@@ -34,12 +35,22 @@ export async function placeOrder(
   const admin = getSupabaseAdmin();
   const { data: cafe, error: cafeErr } = await admin
     .from('cafes')
-    .select('id')
+    .select('id, table_secret')
     .eq('slug', data.cafeSlug)
     .maybeSingle();
 
   if (cafeErr || !cafe) {
     throw new AppError('NO_CAFE', undefined, 404);
+  }
+
+  if (data.mode === 'dine_in') {
+    if (
+      data.table == null ||
+      !cafe.table_secret ||
+      !verifyTableToken(data.cafeSlug, data.table, cafe.table_secret, data.tableSig)
+    ) {
+      throw new AppError('BAD_TABLE', undefined, 400);
+    }
   }
 
   const { data: rows, error } = await admin.rpc('place_order', {

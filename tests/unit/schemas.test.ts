@@ -28,6 +28,7 @@ describe('schemas and phone normalization', () => {
       mode: 'dine_in',
       pay: 'counter',
       table: 4,
+      tableSig: '0123456789abcdef',
       lines: [line],
     });
     expect(dineIn.success).toBe(true);

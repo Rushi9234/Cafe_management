@@ -36,6 +36,7 @@ describe('Server-side abuse case attacks', () => {
       mode: 'dine_in',
       pay: 'counter',
       table: 2,
+      tableSig: '0123456789abcdef',
       total: 1,
       lines: [
         {
@@ -59,6 +60,7 @@ describe('Server-side abuse case attacks', () => {
       mode: 'dine_in',
       pay: 'counter',
       table: 2,
+      tableSig: '0123456789abcdef',
       lines: [
         {
           item: '22222222-2222-4222-8222-222222222222',
@@ -80,6 +82,7 @@ describe('Server-side abuse case attacks', () => {
           mode: 'dine_in',
           pay: 'counter',
           table: 2,
+          tableSig: '0123456789abcdef',
           lines: [
             {
               item: '22222222-2222-4222-8222-222222222222',
