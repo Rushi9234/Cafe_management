@@ -9,50 +9,120 @@ export const dynamic = 'force-dynamic';
 
 export default async function CafePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ cafe: string }>;
+  searchParams: Promise<{ table?: string }>;
 }) {
-  const [{ cafe }, cookieStore] = await Promise.all([params, cookies()]);
+  const [{ cafe }, sp, cookieStore] = await Promise.all([
+    params,
+    searchParams,
+    cookies(),
+  ]);
   const theme = getTheme(cafe);
   if (!theme) notFound();
 
   const lang = normalizeLang(cookieStore.get(LANG_COOKIE)?.value);
   const menu = await getCafeMenu(theme.slug);
+  const parsedTable = Number.parseInt(sp.table ?? '', 10);
+  const initialTable =
+    Number.isInteger(parsedTable) &&
+    parsedTable >= 1 &&
+    parsedTable <= menu.tableCount
+      ? parsedTable
+      : null;
+
+  const keys = [
+    'Skip',
+    'Language',
+    'Menu',
+    'Cart',
+    'Orders',
+    'Visit',
+    'All',
+    'Order now',
+    'Book a table',
+    'Everyone orders these',
+    'Search the menu',
+    'Bestsellers',
+    "Today's special",
+    'Under ₹100',
+    'Favourites',
+    'Bestseller',
+    'from',
+    'Add',
+    'Sold out',
+    'Choose one',
+    'Add something',
+    'Close',
+    'Come over',
+    'Call',
+    'Sample prices',
+    'Photo for reference',
+    'Veg',
+    'Jain option',
+    'Contains egg',
+    'Contains nuts',
+    'Contains milk',
+    'Ask the cafe',
+    'Add to order, {p}',
+    'Your order',
+    'Your order is empty',
+    'See the menu',
+    'Dine in',
+    'Pickup',
+    'Delivery',
+    'How',
+    'Table',
+    'Table {n}',
+    'Confirm table {n}',
+    'Your name',
+    'Phone',
+    'Address',
+    'Note for the kitchen',
+    'Less spicy, no plastic',
+    'Pay at counter',
+    'UPI',
+    'Payment',
+    'Total',
+    'Place order',
+    'Choose your table.',
+    'Enter your name.',
+    'Enter the address.',
+    'The cafe is not taking orders right now.',
+    'Not taking orders now. You can still see the menu.',
+    'Nothing matches',
+    'Clear filters',
+    'View order',
+    '{n} items, {p}',
+    '{n} item, {p}',
+    '{n} added',
+    'Remove',
+    'Price updated. Review new total before placing.',
+    'Delivery fee',
+    'Add {p} more for delivery',
+    'Try again',
+    'Too many attempts. Try again later.',
+    'Date',
+    'Time',
+    'Guests',
+    'Book',
+    'Table request sent',
+    'Less',
+    'More',
+  ];
+  const labels: Record<string, string> = {};
+  for (const k of keys) labels[k] = t(lang, k);
+  labels.tagline = t(lang, theme.taglineKey);
+  labels.headline = t(lang, theme.heroHeadlineKey);
 
   return (
     <CafeShowcase
       theme={theme}
       menu={menu}
       lang={lang}
-      labels={{
-        skip: t(lang, 'Skip'),
-        language: t(lang, 'Language'),
-        menu: t(lang, 'Menu'),
-        cart: t(lang, 'Cart'),
-        orders: t(lang, 'Orders'),
-        visit: t(lang, 'Visit'),
-        allCafes: t(lang, 'All'),
-        tagline: t(lang, theme.taglineKey),
-        headline: t(lang, theme.heroHeadlineKey),
-        orderNow: t(lang, 'Order now'),
-        bookTable: t(lang, 'Book a table'),
-        everyoneOrders: t(lang, 'Everyone orders these'),
-        bestseller: t(lang, 'Bestseller'),
-        from: t(lang, 'from'),
-        add: t(lang, 'Add'),
-        chooseOne: t(lang, 'Choose one'),
-        addSomething: t(lang, 'Add something'),
-        close: t(lang, 'Close'),
-        comeOver: t(lang, 'Come over'),
-        call: t(lang, 'Call'),
-        samplePrices: t(lang, 'Sample prices'),
-        photoForReference: t(lang, 'Photo for reference'),
-        veg: t(lang, 'Veg'),
-        jainOption: t(lang, 'Jain option'),
-        askTheCafe: t(lang, 'Ask the cafe'),
-        addedPrefix: t(lang, 'Cart'),
-        addToOrder: t(lang, 'Add to order, {p}'),
-      }}
+      initialTable={initialTable}
+      labels={labels}
     />
   );
 }

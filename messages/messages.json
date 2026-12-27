@@ -185,7 +185,15 @@
   "Invalid email or password.": "Invalid email or password.",
   "If an account exists, a reset link has been sent.": "If an account exists, a reset link has been sent.",
   "Too many attempts. Try again later.": "Too many attempts. Try again later.",
-  "Staff sign-in": "Staff sign-in"
+  "Staff sign-in": "Staff sign-in",
+  "Offline, last updated {t}": "Offline, last updated {t}",
+  "Confirm table {n}": "Confirm table {n}",
+  "Show this to staff after paying": "Show this to staff after paying",
+  "Try again": "Try again",
+  "Price updated. Review new total before placing.": "Price updated. Review new total before placing.",
+  "Remove": "Remove",
+  "Delivery fee": "Delivery fee",
+  "Add {p} more for delivery": "Add {p} more for delivery"
  },
  "hi": {
   "Guest": "ग्राहक",
@@ -373,7 +381,15 @@
   "Invalid email or password.": "ईमेल या पासवर्ड गलत है।",
   "If an account exists, a reset link has been sent.": "यदि खाता मौजूद है, तो रीसेट लिंक भेजा गया है।",
   "Too many attempts. Try again later.": "बहुत अधिक प्रयास। बाद में फिर प्रयास करें।",
-  "Staff sign-in": "स्टाफ़ साइन-इन"
+  "Staff sign-in": "स्टाफ़ साइन-इन",
+  "Offline, last updated {t}": "ऑफ़लाइन, अंतिम अपडेट {t}",
+  "Confirm table {n}": "टेबल {n} की पुष्टि करें",
+  "Show this to staff after paying": "भुगतान के बाद स्टाफ़ को दिखाएँ",
+  "Try again": "फिर कोशिश करें",
+  "Price updated. Review new total before placing.": "दाम बदले हैं। ऑर्डर से पहले नया कुल देखें।",
+  "Remove": "हटाएँ",
+  "Delivery fee": "डिलीवरी शुल्क",
+  "Add {p} more for delivery": "डिलीवरी के लिए {p} और जोड़ें"
  },
  "mr": {
   "Guest": "ग्राहक",
@@ -561,6 +577,14 @@
   "Invalid email or password.": "ईमेल किंवा पासवर्ड चुकीचा आहे.",
   "If an account exists, a reset link has been sent.": "खाते असल्यास, रीसेट लिंक पाठवली आहे.",
   "Too many attempts. Try again later.": "खूप वेळा प्रयत्न झाले. थोड्या वेळाने पुन्हा प्रयत्न करा.",
-  "Staff sign-in": "स्टाफ साइन-इन"
+  "Staff sign-in": "स्टाफ साइन-इन",
+  "Offline, last updated {t}": "ऑफलाइन, शेवटचे अपडेट {t}",
+  "Confirm table {n}": "टेबल {n} निश्चित करा",
+  "Show this to staff after paying": "पैसे भरल्यावर स्टाफला दाखवा",
+  "Try again": "पुन्हा प्रयत्न करा",
+  "Price updated. Review new total before placing.": "दर बदलले आहेत. ऑर्डरपूर्वी नवीन एकूण पहा.",
+  "Remove": "काढा",
+  "Delivery fee": "डिलिव्हरी शुल्क",
+  "Add {p} more for delivery": "डिलिव्हरीसाठी {p} आणखी जोडा"
  }
 }
