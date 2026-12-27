@@ -258,7 +258,10 @@
     "paid": "paid",
     "Show as table": "Show as table",
     "Show as chart": "Show as chart",
-    "Sample data": "Sample data"
+    "Sample data": "Sample data",
+    "Suggestions": "Suggestions",
+    "Not enough orders yet": "Not enough orders yet",
+    "Need at least 30 orders over 14 days": "Need at least 30 orders over 14 days"
   },
   "hi": {
     "Guest": "ग्राहक",
@@ -519,7 +522,10 @@
     "paid": "भुगतान हो चुका",
     "Show as table": "तालिका देखें",
     "Show as chart": "चार्ट देखें",
-    "Sample data": "नमूना डेटा"
+    "Sample data": "नमूना डेटा",
+    "Suggestions": "सुझाव",
+    "Not enough orders yet": "अभी पर्याप्त ऑर्डर नहीं हैं",
+    "Need at least 30 orders over 14 days": "14 दिनों में कम से कम 30 ऑर्डर चाहिए"
   },
   "mr": {
     "Guest": "ग्राहक",
@@ -780,6 +786,9 @@
     "paid": "भरलेले",
     "Show as table": "तक्ता पहा",
     "Show as chart": "चार्ट पहा",
-    "Sample data": "नमुना डेटा"
+    "Sample data": "नमुना डेटा",
+    "Suggestions": "सूचना",
+    "Not enough orders yet": "अजून पुरेशा ऑर्डर नाहीत",
+    "Need at least 30 orders over 14 days": "14 दिवसांत किमान 30 ऑर्डर आवश्यक आहेत"
   }
 }

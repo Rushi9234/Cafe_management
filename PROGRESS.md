@@ -15,7 +15,7 @@
 - [x] Part A: Launch fixes (auth confirm, set-password, proxy refresh, QR sig enforcement, handover 4-digit code, photo resize/limit)
 - [x] Part B: Complete menu editor (fresh DB reads, dish/category/variant/addon CRUD, food labels, conflict check, deleted restore)
 - [x] Part C: Sales page & Excel export
-- [ ] Part D: Suggestions from real figures
+- [x] Part D: Suggestions from real figures
 - [ ] Part E: Live /demo at /demo
 - [ ] Part F: Playwright browser tests
 - [ ] Part G: Honest review & final report

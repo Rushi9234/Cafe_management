@@ -1,14 +1,12 @@
 import { todayIstDate } from '@/lib/dates';
 import { t } from '@/lib/i18n';
 import { getOptionalAiEnv } from '@/server/env';
-import {
-  getOwnerSalesReport,
-  shiftIstDate,
-  validateSalesRange,
-} from '@/server/reports';
+import { getOwnerSalesReport, shiftIstDate, validateSalesRange } from '@/server/reports';
+import { getOwnerSuggestions } from '@/server/suggestions';
 import { requireStaffPage } from '@/server/staff-page';
 import { OwnerAssistant } from '@/components/staff/OwnerAssistant';
 import { SalesDashboard } from '@/components/staff/SalesDashboard';
+import { SuggestionsCard } from '@/components/staff/SuggestionsCard';
 import { StaffShell } from '@/components/staff/StaffShell';
 
 export const dynamic = 'force-dynamic';
@@ -53,7 +51,10 @@ export default async function StaffSalesPage({
     fromDate = shiftIstDate(today, -6);
   }
 
-  const report = await getOwnerSalesReport(cafe, fromDate, toDate);
+  const [report, suggestions] = await Promise.all([
+    getOwnerSalesReport(cafe, fromDate, toDate),
+    getOwnerSuggestions(cafe),
+  ]);
   const aiConnected = getOptionalAiEnv() !== null;
 
   const keys = [
@@ -109,6 +110,14 @@ export default async function StaffSalesPage({
             placeholder: t(auth.lang, 'What sold best this week?'),
             ask: t(auth.lang, 'Ask'),
             tryAgain: t(auth.lang, 'Try again'),
+          }}
+        />
+        <SuggestionsCard
+          result={suggestions}
+          labels={{
+            title: t(auth.lang, 'Suggestions'),
+            notEnough: t(auth.lang, 'Not enough orders yet'),
+            needThreshold: t(auth.lang, 'Need at least 30 orders over 14 days'),
           }}
         />
         <SalesDashboard
