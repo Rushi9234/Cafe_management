@@ -202,7 +202,12 @@
   "Confirm": "Confirm",
   "Decline": "Decline",
   "Reason": "Reason",
-  "Check your UPI app before marking paid.": "Check your UPI app before marking paid."
+  "Check your UPI app before marking paid.": "Check your UPI app before marking paid.",
+  "Ask your data": "Ask your data",
+  "Assistant not connected": "Assistant not connected",
+  "I cannot answer that from your data": "I cannot answer that from your data",
+  "What sold best this week?": "What sold best this week?",
+  "Ask": "Ask"
  },
  "hi": {
   "Guest": "ग्राहक",
@@ -407,7 +412,12 @@
   "Confirm": "पुष्टि करें",
   "Decline": "मना करें",
   "Reason": "कारण",
-  "Check your UPI app before marking paid.": "भुगतान दर्ज करने से पहले अपना UPI ऐप जांचें।"
+  "Check your UPI app before marking paid.": "भुगतान दर्ज करने से पहले अपना UPI ऐप जांचें।",
+  "Ask your data": "अपने डेटा से पूछें",
+  "Assistant not connected": "असिस्टेंट जुड़ा नहीं है",
+  "I cannot answer that from your data": "मैं आपके डेटा से इसका उत्तर नहीं दे सकता",
+  "What sold best this week?": "इस सप्ताह सबसे ज़्यादा क्या बिका?",
+  "Ask": "पूछें"
  },
  "mr": {
   "Guest": "ग्राहक",
@@ -612,6 +622,11 @@
   "Confirm": "निश्चित करा",
   "Decline": "नाकारा",
   "Reason": "कारण",
-  "Check your UPI app before marking paid.": "पैसे मिळाले नोंदवण्यापूर्वी तुमचे UPI अ‍ॅप तपासा."
+  "Check your UPI app before marking paid.": "पैसे मिळाले नोंदवण्यापूर्वी तुमचे UPI अ‍ॅप तपासा.",
+  "Ask your data": "तुमच्या डेटाबद्दल विचारा",
+  "Assistant not connected": "असिस्टंट जोडलेला नाही",
+  "I cannot answer that from your data": "मी तुमच्या डेटामधून याचे उत्तर देऊ शकत नाही",
+  "What sold best this week?": "या आठवड्यात सर्वाधिक काय विकले गेले?",
+  "Ask": "विचारा"
  }
 }

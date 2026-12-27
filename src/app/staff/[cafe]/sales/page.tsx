@@ -1,7 +1,9 @@
 import { todayIstDate } from '@/lib/dates';
 import { t } from '@/lib/i18n';
+import { getOptionalAiEnv } from '@/server/env';
 import { getOwnerSalesReport, shiftIstDate } from '@/server/reports';
 import { requireStaffPage } from '@/server/staff-page';
+import { OwnerAssistant } from '@/components/staff/OwnerAssistant';
 import { SalesDashboard } from '@/components/staff/SalesDashboard';
 import { StaffShell } from '@/components/staff/StaffShell';
 
@@ -35,6 +37,7 @@ export default async function StaffSalesPage({
         : today;
 
   const report = await getOwnerSalesReport(cafe, fromDate, today);
+  const aiConnected = getOptionalAiEnv() !== null;
 
   const keys = [
     'Sales',
@@ -52,13 +55,27 @@ export default async function StaffSalesPage({
 
   return (
     <StaffShell staff={auth.staff} lang={auth.lang} active="sales">
-      <SalesDashboard
-        cafeSlug={cafe}
-        lang={auth.lang}
-        range={range}
-        report={report}
-        labels={labels}
-      />
+      <div className="space-y-6">
+        <OwnerAssistant
+          cafeSlug={cafe}
+          lang={auth.lang}
+          connected={aiConnected}
+          labels={{
+            title: t(auth.lang, 'Ask your data'),
+            notConnected: t(auth.lang, 'Assistant not connected'),
+            placeholder: t(auth.lang, 'What sold best this week?'),
+            ask: t(auth.lang, 'Ask'),
+            tryAgain: t(auth.lang, 'Try again'),
+          }}
+        />
+        <SalesDashboard
+          cafeSlug={cafe}
+          lang={auth.lang}
+          range={range}
+          report={report}
+          labels={labels}
+        />
+      </div>
     </StaffShell>
   );
 }

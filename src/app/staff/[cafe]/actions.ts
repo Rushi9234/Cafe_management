@@ -179,3 +179,18 @@ export async function rotateTableSecretAction(
   }
 }
 
+export async function askAssistantAction(
+  cafeSlug: string,
+  question: string,
+  lang: 'en' | 'hi' | 'mr'
+): Promise<ActionResult<import('@/server/assistant').AssistantAnswer>> {
+  try {
+    const { askOwnerAssistant } = await import('@/server/assistant');
+    const ans = await askOwnerAssistant(cafeSlug, question, lang);
+    return { ok: true, data: ans };
+  } catch (err) {
+    return fail(err);
+  }
+}
+
+

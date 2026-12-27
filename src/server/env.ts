@@ -74,3 +74,22 @@ export function getFullEnv(): FullServerEnv {
   }
   return cachedFullEnv;
 }
+
+export interface OptionalAiEnv {
+  provider: 'gemini' | 'openai';
+  model: string;
+  apiKey: string;
+}
+
+export function getOptionalAiEnv(
+  raw: Record<string, string | undefined> = process.env
+): OptionalAiEnv | null {
+  const apiKey = raw.AI_API_KEY?.trim();
+  if (!apiKey) return null;
+  const provider = raw.AI_PROVIDER?.trim() === 'openai' ? 'openai' : 'gemini';
+  const model =
+    raw.AI_MODEL?.trim() ||
+    (provider === 'openai' ? 'gpt-4o-mini' : 'gemini-2.5-flash');
+  return { provider, model, apiKey };
+}
+
