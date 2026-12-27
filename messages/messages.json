@@ -193,7 +193,16 @@
   "Price updated. Review new total before placing.": "Price updated. Review new total before placing.",
   "Remove": "Remove",
   "Delivery fee": "Delivery fee",
-  "Add {p} more for delivery": "Add {p} more for delivery"
+  "Add {p} more for delivery": "Add {p} more for delivery",
+  "Turn on sound": "Turn on sound",
+  "Sound on": "Sound on",
+  "Mark paid": "Mark paid",
+  "Paid": "Paid",
+  "Already moved": "Already moved",
+  "Confirm": "Confirm",
+  "Decline": "Decline",
+  "Reason": "Reason",
+  "Check your UPI app before marking paid.": "Check your UPI app before marking paid."
  },
  "hi": {
   "Guest": "ग्राहक",
@@ -389,7 +398,16 @@
   "Price updated. Review new total before placing.": "दाम बदले हैं। ऑर्डर से पहले नया कुल देखें।",
   "Remove": "हटाएँ",
   "Delivery fee": "डिलीवरी शुल्क",
-  "Add {p} more for delivery": "डिलीवरी के लिए {p} और जोड़ें"
+  "Add {p} more for delivery": "डिलीवरी के लिए {p} और जोड़ें",
+  "Turn on sound": "आवाज़ चालू करें",
+  "Sound on": "आवाज़ चालू है",
+  "Mark paid": "भुगतान दर्ज करें",
+  "Paid": "भुगतान हुआ",
+  "Already moved": "पहले ही आगे बढ़ चुका है",
+  "Confirm": "पुष्टि करें",
+  "Decline": "मना करें",
+  "Reason": "कारण",
+  "Check your UPI app before marking paid.": "भुगतान दर्ज करने से पहले अपना UPI ऐप जांचें।"
  },
  "mr": {
   "Guest": "ग्राहक",
@@ -585,6 +603,15 @@
   "Price updated. Review new total before placing.": "दर बदलले आहेत. ऑर्डरपूर्वी नवीन एकूण पहा.",
   "Remove": "काढा",
   "Delivery fee": "डिलिव्हरी शुल्क",
-  "Add {p} more for delivery": "डिलिव्हरीसाठी {p} आणखी जोडा"
+  "Add {p} more for delivery": "डिलिव्हरीसाठी {p} आणखी जोडा",
+  "Turn on sound": "आवाज चालू करा",
+  "Sound on": "आवाज चालू आहे",
+  "Mark paid": "पैसे मिळाले नोंदवा",
+  "Paid": "पैसे मिळाले",
+  "Already moved": "आधीच पुढे गेले आहे",
+  "Confirm": "निश्चित करा",
+  "Decline": "नाकारा",
+  "Reason": "कारण",
+  "Check your UPI app before marking paid.": "पैसे मिळाले नोंदवण्यापूर्वी तुमचे UPI अ‍ॅप तपासा."
  }
 }
