@@ -17,12 +17,17 @@ export default async function HomePage() {
       <div className="mx-auto max-w-4xl">
         <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1
-              className="text-4xl tracking-wide text-[#ffc21a] md:text-5xl"
-              style={{ fontFamily: 'var(--font-anton)' }}
-            >
-              Alandi Cafes
-            </h1>
+            <div className="flex items-center gap-2.5">
+              <h1
+                className="text-4xl tracking-wide text-[#ffc21a] md:text-5xl"
+                style={{ fontFamily: 'var(--font-anton)' }}
+              >
+                Alandi Cafes
+              </h1>
+              <span className="rounded-md border border-[#43362e] bg-[#33281f] px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-[#cdbcae]">
+                {t(lang, 'Preview')}
+              </span>
+            </div>
             <p className="mt-1 text-base text-[#cdbcae]">
               {t(lang, 'See the menu')}
             </p>

@@ -28,6 +28,11 @@ const hind = Hind({
 export const metadata: Metadata = {
   title: 'Alandi Cafes',
   description: 'Ordering platform for BOMBAY and Mauli Dessert in Alandi.',
+  robots: {
+    index: false,
+    follow: false,
+    nocache: true,
+  },
 };
 
 export default async function RootLayout({

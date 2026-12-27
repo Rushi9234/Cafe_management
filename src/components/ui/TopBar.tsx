@@ -68,6 +68,9 @@ export function TopBar({
               </span>
             )}
           </Link>
+          <span className="shrink-0 rounded-md border border-[var(--line)] bg-[var(--soft2)] px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--mut)]">
+            Preview
+          </span>
         </div>
 
         <nav aria-label={labels.menu} className="hidden items-center gap-1 md:flex">
