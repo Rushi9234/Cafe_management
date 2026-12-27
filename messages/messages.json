@@ -160,7 +160,20 @@
   "Classic": "Classic",
   "Cheese": "Cheese",
   "Schezwan": "Schezwan",
-  "Paneer": "Paneer"
+  "Paneer": "Paneer",
+  "Last 30 days": "Last 30 days",
+  "Jain": "Jain",
+  "Egg": "Egg",
+  "Nuts": "Nuts",
+  "Milk": "Milk",
+  "Jain option": "Jain option",
+  "Contains egg": "Contains egg",
+  "Contains nuts": "Contains nuts",
+  "Contains milk": "Contains milk",
+  "Ask the cafe": "Ask the cafe",
+  "Photo for reference": "Photo for reference",
+  "Sample prices": "Sample prices",
+  "Open menu": "Open menu"
  },
  "hi": {
   "Guest": "ग्राहक",
@@ -323,7 +336,20 @@
   "Classic": "क्लासिक",
   "Cheese": "चीज़",
   "Schezwan": "शेज़वान",
-  "Paneer": "पनीर"
+  "Paneer": "पनीर",
+  "Last 30 days": "पिछले 30 दिन",
+  "Jain": "जैन",
+  "Egg": "अंडा",
+  "Nuts": "मेवे",
+  "Milk": "दूध",
+  "Jain option": "जैन विकल्प",
+  "Contains egg": "इसमें अंडा है",
+  "Contains nuts": "इसमें मेवे हैं",
+  "Contains milk": "इसमें दूध है",
+  "Ask the cafe": "कैफ़े से पूछें",
+  "Photo for reference": "फ़ोटो केवल संदर्भ के लिए",
+  "Sample prices": "नमूना दाम",
+  "Open menu": "मेनू खोलें"
  },
  "mr": {
   "Guest": "ग्राहक",
@@ -486,6 +512,19 @@
   "Classic": "क्लासिक",
   "Cheese": "चीज",
   "Schezwan": "शेजवान",
-  "Paneer": "पनीर"
+  "Paneer": "पनीर",
+  "Last 30 days": "मागील 30 दिवस",
+  "Jain": "जैन",
+  "Egg": "अंडे",
+  "Nuts": "सुकामेवा",
+  "Milk": "दूध",
+  "Jain option": "जैन पर्याय",
+  "Contains egg": "यामध्ये अंडे आहे",
+  "Contains nuts": "यामध्ये सुकामेवा आहे",
+  "Contains milk": "यामध्ये दूध आहे",
+  "Ask the cafe": "कॅफेला विचारा",
+  "Photo for reference": "फोटो फक्त संदर्भासाठी",
+  "Sample prices": "नमुना दर",
+  "Open menu": "मेनू उघडा"
  }
 }

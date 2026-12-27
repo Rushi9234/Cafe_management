@@ -1,0 +1,181 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #14100e;
+  --card: #211a16;
+  --ink: #fff7ee;
+  --mut: #cdbcae;
+  --line: #43362e;
+  --soft2: #33281f;
+  --main: #ffc21a;
+  --onmain: #1a1009;
+  --acc: #ff5a1f;
+  --onacc: #1a0a03;
+  --btn: #ffc21a;
+  --onbtn: #1a1009;
+  --night: #0b0807;
+  --mq: #ffc21a;
+  --mqi: #1a1009;
+  --sy: 0;
+  --rot: 0deg;
+}
+
+html,
+body {
+  overflow-x: clip;
+  font-family: var(--font-hind), system-ui, sans-serif;
+}
+
+input,
+select,
+textarea {
+  font-size: 16px;
+}
+
+/* Splash animations */
+.splash-letter {
+  animation: splashDrop 0.5s cubic-bezier(0.22, 1.2, 0.36, 1) forwards;
+}
+
+.splash-label {
+  animation: splashSlide 0.4s cubic-bezier(0.2, 1.2, 0.4, 1) forwards;
+}
+
+.splash-pour {
+  animation: splashPour 1s cubic-bezier(0.5, 0, 0.2, 1) both;
+}
+
+.splash-sub {
+  animation: splashDrop 0.5s 1.25s forwards;
+}
+
+@keyframes splashDrop {
+  from {
+    opacity: 0;
+    transform: translateY(38px) scale(0.7) rotate(-8deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes splashSlide {
+  from {
+    opacity: 0;
+    transform: translateX(-60px) skewX(-8deg);
+  }
+  to {
+    opacity: 1;
+    transform: skewX(-8deg);
+  }
+}
+
+@keyframes splashPour {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* Floating toppings parallax */
+.floating-topping {
+  transform: translateY(calc(var(--sy, 0) * var(--k, 0.15) * 1px))
+    rotate(calc(var(--sy, 0) * 0.15deg));
+  will-change: transform;
+}
+
+/* Marquee 26s loop */
+.marquee-track {
+  animation: marqueeScroll 26s linear infinite;
+}
+
+@keyframes marqueeScroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Sheet slide up 0.28s */
+.sheet-dialog[open] {
+  animation: sheetUp 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+@keyframes sheetUp {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Cart bump 0.35s */
+.cart-bump {
+  animation: cartBump 0.35s ease-out;
+}
+
+@keyframes cartBump {
+  40% {
+    transform: scale(1.12);
+  }
+}
+
+/* Cooking pan flames + pizza toss */
+.cook-fire path {
+  animation: cookFire 0.5s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.cook-fire path:nth-child(2) {
+  animation-delay: -0.2s;
+}
+
+@keyframes cookFire {
+  to {
+    transform: scaleY(1.28);
+  }
+}
+
+.cook-toss {
+  animation: cookToss 1.1s cubic-bezier(0.3, 0, 0.4, 1) infinite alternate;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+@keyframes cookToss {
+  to {
+    transform: translateY(-22px) rotate(170deg);
+  }
+}
+
+/* Scroll card reveal */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal-card {
+      animation: cardReveal both ease-out;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+    @keyframes cardReveal {
+      from {
+        opacity: 0.35;
+        transform: translateY(28px) scale(0.97);
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
