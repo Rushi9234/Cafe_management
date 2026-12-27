@@ -16,7 +16,6 @@ export async function generateMetadata({
   const { cafe } = await params;
   const theme = getTheme(cafe);
   if (!theme) return { robots: { index: false, follow: false } };
-  const menu = await getCafeMenu(theme.slug);
   return {
     title: theme.name,
     robots: { index: false, follow: false },

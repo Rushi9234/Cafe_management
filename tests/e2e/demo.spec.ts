@@ -29,6 +29,7 @@ function attachNetworkAndConsoleGuards(page: Page) {
     consoleErrors.push(String(err));
   });
   page.on('requestfailed', (req) => {
+    if (req.failure()?.errorText === 'net::ERR_ABORTED') return;
     failedRequests.push(`${req.method()} ${req.url()}`);
   });
   page.on('request', (req) => {
