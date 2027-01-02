@@ -9,6 +9,7 @@ import {
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Toast } from '@/components/ui/Toast';
+import { KotPrintModal, type KotOrderData } from '@/components/staff/KotPrintModal';
 import { formatIstTime } from '@/lib/dates';
 import type { Lang } from '@/lib/i18n';
 import { formatPaise } from '@/lib/money';
@@ -60,6 +61,7 @@ export function KitchenBoard({
   const [handoverId, setHandoverId] = useState<string | null>(null);
   const [handoverCode, setHandoverCode] = useState('');
   const [overrideReason, setOverrideReason] = useState('');
+  const [kotOrder, setKotOrder] = useState<KotOrderData | null>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const etagRef = useRef<string | null>(null);
   const knownIdsRef = useRef<Set<string>>(new Set(initialOrders.map((o) => o.id)));
@@ -386,6 +388,27 @@ export function KitchenBoard({
                               {labels['Hand over']}
                             </Button>
                           ) : null}
+                          <Button
+                            variant="ghost"
+                            onClick={() =>
+                              setKotOrder({
+                                token: o.token,
+                                mode: o.mode,
+                                tableNo: o.tableNo,
+                                createdAt: o.createdAt,
+                                items: o.items,
+                                note: o.note,
+                                guestName: o.guestName,
+                                guestPhone: o.guestPhone,
+                                address: o.address,
+                                pay: o.pay,
+                                paidAt: o.paidAt,
+                                totalPaise: o.totalPaise,
+                              })
+                            }
+                          >
+                            {labels['Print KOT'] ?? 'Print KOT'}
+                          </Button>
                           <Button variant="danger" onClick={() => setRejectingId(o.id)}>
                             {labels.Reject}
                           </Button>
@@ -399,6 +422,15 @@ export function KitchenBoard({
           );
         })}
       </div>
+
+      <KotPrintModal
+        open={kotOrder !== null}
+        onClose={() => setKotOrder(null)}
+        cafeName={cafeSlug.toUpperCase()}
+        order={kotOrder}
+        lang={lang}
+        labels={labels}
+      />
 
       <Toast message={toast} onDismiss={() => setToast(null)} />
     </div>

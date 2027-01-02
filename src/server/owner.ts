@@ -135,6 +135,14 @@ export async function updateStaffMember(
 export interface CafeSettingsData {
   slug: string;
   name: string;
+  tagline: string;
+  address: string;
+  phone: string;
+  instagramUrl: string;
+  mapLat: number | null;
+  mapLng: number | null;
+  specialBannerEnabled: boolean;
+  specialBannerText: string;
   opens: string;
   closes: string;
   closedWeekday: number | null;
@@ -154,7 +162,7 @@ export async function getCafeSettings(cafeSlug: string): Promise<CafeSettingsDat
   const { data, error } = await admin
     .from('cafes')
     .select(
-      'slug, name, opens, closes, closed_weekday, table_count, taking_orders, delivery_on, delivery_fee, min_delivery, upi_id, fssai, table_secret'
+      'slug, name, tagline, address, phone, instagram_url, map_lat, map_lng, special_banner_enabled, special_banner_text, opens, closes, closed_weekday, table_count, taking_orders, delivery_on, delivery_fee, min_delivery, upi_id, fssai, table_secret'
     )
     .eq('id', ctx.cafeId)
     .single();
@@ -163,6 +171,14 @@ export async function getCafeSettings(cafeSlug: string): Promise<CafeSettingsDat
   return {
     slug: data.slug,
     name: data.name,
+    tagline: data.tagline ?? '',
+    address: data.address ?? '',
+    phone: data.phone ?? '',
+    instagramUrl: data.instagram_url ?? '',
+    mapLat: typeof data.map_lat === 'number' ? data.map_lat : null,
+    mapLng: typeof data.map_lng === 'number' ? data.map_lng : null,
+    specialBannerEnabled: Boolean(data.special_banner_enabled),
+    specialBannerText: data.special_banner_text ?? '',
     opens: data.opens,
     closes: data.closes,
     closedWeekday: data.closed_weekday ?? null,
@@ -177,7 +193,29 @@ export async function getCafeSettings(cafeSlug: string): Promise<CafeSettingsDat
   };
 }
 
+const safeHttpsUrlSchema = z
+  .string()
+  .trim()
+  .max(200)
+  .refine((val) => {
+    if (!val) return true;
+    try {
+      const parsed = new URL(val);
+      return parsed.protocol === 'https:';
+    } catch {
+      return false;
+    }
+  }, 'Must be an https:// URL');
+
 const settingsSchema = z.object({
+  tagline: z.string().trim().max(120).optional(),
+  address: z.string().trim().max(240).optional(),
+  phone: z.string().trim().max(30).optional(),
+  instagramUrl: safeHttpsUrlSchema.optional(),
+  mapLat: z.number().min(-90).max(90).nullable().optional(),
+  mapLng: z.number().min(-180).max(180).nullable().optional(),
+  specialBannerEnabled: z.boolean().optional(),
+  specialBannerText: z.string().trim().max(140).optional(),
   opens: z.string().regex(/^[0-2][0-9]:[0-5][0-9](:[0-5][0-9])?$/),
   closes: z.string().regex(/^[0-2][0-9]:[0-5][0-9](:[0-5][0-9])?$/),
   closedWeekday: z.number().int().min(0).max(6).nullable(),
@@ -200,20 +238,34 @@ export async function updateCafeSettings(
 
   const d = parsed.data;
   const admin = getSupabaseAdmin();
+  const patch: Record<string, unknown> = {
+    opens: d.opens,
+    closes: d.closes,
+    closed_weekday: d.closedWeekday,
+    table_count: d.tableCount,
+    taking_orders: d.takingOrders,
+    delivery_on: d.deliveryOn,
+    delivery_fee: d.deliveryFeePaise,
+    min_delivery: d.minDeliveryPaise,
+    upi_id: d.upiId,
+    fssai: d.fssai,
+  };
+  if (d.tagline !== undefined) patch.tagline = d.tagline;
+  if (d.address !== undefined) patch.address = d.address;
+  if (d.phone !== undefined) patch.phone = d.phone;
+  if (d.instagramUrl !== undefined) patch.instagram_url = d.instagramUrl;
+  if (d.mapLat !== undefined) patch.map_lat = d.mapLat;
+  if (d.mapLng !== undefined) patch.map_lng = d.mapLng;
+  if (d.specialBannerEnabled !== undefined) {
+    patch.special_banner_enabled = d.specialBannerEnabled;
+  }
+  if (d.specialBannerText !== undefined) {
+    patch.special_banner_text = d.specialBannerText;
+  }
+
   const { error } = await admin
     .from('cafes')
-    .update({
-      opens: d.opens,
-      closes: d.closes,
-      closed_weekday: d.closedWeekday,
-      table_count: d.tableCount,
-      taking_orders: d.takingOrders,
-      delivery_on: d.deliveryOn,
-      delivery_fee: d.deliveryFeePaise,
-      min_delivery: d.minDeliveryPaise,
-      upi_id: d.upiId,
-      fssai: d.fssai,
-    })
+    .update(patch)
     .eq('id', ctx.cafeId);
   if (error) throw mapDbError(error);
 
@@ -225,6 +277,7 @@ export async function updateCafeSettings(
       taking_orders: d.takingOrders,
       delivery_on: d.deliveryOn,
       closed_weekday: d.closedWeekday,
+      special_banner_enabled: d.specialBannerEnabled,
     },
   });
   revalidateTag(`menu:${cafeSlug}`, 'max');

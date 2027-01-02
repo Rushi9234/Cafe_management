@@ -46,6 +46,10 @@ export default async function StaffOrdersPage({
     'Override reason',
     'Wrong code',
     'Too many attempts. Try again later.',
+    'Print KOT',
+    'Kitchen Ticket',
+    'Paper width',
+    'Print ticket',
   ];
   const labels: Record<string, string> = {};
   for (const k of keys) labels[k] = t(auth.lang, k);

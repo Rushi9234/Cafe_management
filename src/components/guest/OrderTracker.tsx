@@ -9,6 +9,7 @@ import { Card } from '@/components/ui/Card';
 import { formatIstTime } from '@/lib/dates';
 import type { Lang } from '@/lib/i18n';
 import { formatPaise } from '@/lib/money';
+import { playOrderReadyAlert } from '@/lib/ready-alert';
 import type { GuestOrderView } from '@/server/orders';
 
 export interface OrderTrackerProps {
@@ -37,8 +38,21 @@ export function OrderTracker({ initialOrder, lang, labels }: OrderTrackerProps) 
   const [order, setOrder] = useState<GuestOrderView>(initialOrder);
   const [offlineTime, setOfflineTime] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState(false);
+  const [readyAlertOn, setReadyAlertOn] = useState(false);
+  const prevStatusRef = useRef<GuestOrderView['status']>(initialOrder.status);
   const etagRef = useRef<string | null>(null);
   const lastSuccessRef = useRef<Date>(new Date());
+
+  useEffect(() => {
+    if (
+      readyAlertOn &&
+      prevStatusRef.current !== 'ready' &&
+      order.status === 'ready'
+    ) {
+      playOrderReadyAlert();
+    }
+    prevStatusRef.current = order.status;
+  }, [order.status, readyAlertOn]);
 
   useEffect(() => {
     if (order.status === 'done' || order.status === 'cancelled') return;
@@ -103,6 +117,12 @@ export function OrderTracker({ initialOrder, lang, labels }: OrderTrackerProps) 
   const handleOrderAgain = () => {
     router.push(`/${order.cafeSlug}#menu-preview`);
   };
+
+  const trackUrl =
+    typeof window !== 'undefined' ? window.location.href : '';
+  const whatsappText = encodeURIComponent(
+    `${order.cafeName} — ${labels.Token ?? 'Token'} #${order.token}\n${labels.Total ?? 'Total'}: ${formatPaise(order.totalPaise, lang)}${trackUrl ? `\n${trackUrl}` : ''}`
+  );
 
   return (
     <div className="mx-auto max-w-xl space-y-5 px-4 py-6">
@@ -198,6 +218,29 @@ export function OrderTracker({ initialOrder, lang, labels }: OrderTrackerProps) 
             {labels.Total}: {formatPaise(order.totalPaise, lang)}
           </strong>
           <div className="flex flex-wrap gap-2">
+            {order.status !== 'done' && order.status !== 'cancelled' ? (
+              <Button
+                variant={readyAlertOn ? 'primary' : 'ghost'}
+                onClick={() => {
+                  const next = !readyAlertOn;
+                  setReadyAlertOn(next);
+                  if (next) playOrderReadyAlert();
+                }}
+              >
+                {readyAlertOn
+                  ? labels['Ready alert on'] ?? 'Ready alert on'
+                  : labels['Turn on ready alert'] ?? 'Turn on ready alert'}
+              </Button>
+            ) : null}
+            <a
+              href={`https://wa.me/?text=${whatsappText}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--soft2)] px-4 text-sm font-semibold text-[var(--ink)]"
+            >
+              <span>{labels['Send on WhatsApp'] ?? 'Send on WhatsApp'}</span>
+              <span aria-hidden="true">↗</span>
+            </a>
             {order.status === 'new' ? (
               <Button
                 variant="danger"

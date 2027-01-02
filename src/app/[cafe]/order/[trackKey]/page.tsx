@@ -79,6 +79,9 @@ export default async function GuestOrderPage({
     'Cancel order',
     'Order again',
     'Offline, last updated {t}',
+    'Send on WhatsApp',
+    'Ready alert on',
+    'Turn on ready alert',
   ];
   const labels: Record<string, string> = {};
   for (const k of keys) labels[k] = t(lang, k);

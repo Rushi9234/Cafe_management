@@ -11,7 +11,7 @@ import { Card } from '@/components/ui/Card';
 import { Segmented } from '@/components/ui/Segmented';
 import { Stepper } from '@/components/ui/Stepper';
 import { TopBar } from '@/components/ui/TopBar';
-import { reconcileCart, type CartLine } from '@/lib/cart';
+import { makeCartLineKey, reconcileCart, type CartLine } from '@/lib/cart';
 import {
   loadGuestCart,
   loadGuestTableContext,
@@ -104,6 +104,43 @@ export function CafeCartClient({
   const deliveryFee =
     mode === 'delivery' && menu.deliveryOn ? menu.deliveryFeePaise : 0;
   const grandTotalPaise = reconciled.subtotalPaise + deliveryFee;
+
+  const upsellItems = useMemo(() => {
+    const inCartIds = new Set(cart.map((c) => c.itemId));
+    return menu.items
+      .filter((it) => !it.soldOut && !inCartIds.has(it.id) && it.variants.length > 0)
+      .sort((a, b) => Number(b.isBest || b.isSpecial) - Number(a.isBest || a.isSpecial))
+      .slice(0, 3);
+  }, [menu.items, cart]);
+
+  const handleQuickAddUpsell = (itemId: string) => {
+    const item = menu.items.find((i) => i.id === itemId);
+    const variant = item?.variants[0];
+    if (!item || !variant) return;
+    const key = makeCartLineKey(item.id, variant.id, []);
+    setCart((prev) => {
+      const existing = prev.find((l) => l.key === key);
+      if (existing) {
+        return prev.map((l) =>
+          l.key === key ? { ...l, qty: Math.min(20, l.qty + 1) } : l
+        );
+      }
+      return [
+        ...prev,
+        {
+          key,
+          itemId: item.id,
+          variantId: variant.id,
+          addonIds: [],
+          qty: 1,
+          displayName: item.name,
+          displayOptions: variant.name,
+          displayUnitPaise: variant.pricePaise,
+          photo: item.photo,
+        },
+      ];
+    });
+  };
 
   const cssVars = {
     '--bg': theme.colors.bg,
@@ -346,6 +383,45 @@ export function CafeCartClient({
                 ))}
               </div>
             </Card>
+
+            {upsellItems.length > 0 ? (
+              <Card className="space-y-3 lg:col-span-2">
+                <h2 className="text-base font-bold">
+                  {labels['Add with your order'] ?? 'Add with your order'}
+                </h2>
+                <div className="grid gap-3 sm:grid-cols-3">
+                  {upsellItems.map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex items-center justify-between gap-2.5 rounded-xl border border-[var(--line)] bg-[var(--soft2)] p-2.5"
+                    >
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <Image
+                          src={item.photo}
+                          alt={item.name}
+                          width={48}
+                          height={48}
+                          sizes="48px"
+                          className="h-12 w-12 shrink-0 rounded-lg object-cover"
+                        />
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold">{item.name}</p>
+                          <p className="text-xs font-semibold text-[var(--main)]">
+                            {formatPaise(item.variants[0].pricePaise, lang)}
+                          </p>
+                        </div>
+                      </div>
+                      <Button
+                        variant="accent"
+                        onClick={() => handleQuickAddUpsell(item.id)}
+                      >
+                        + {labels.Add ?? 'Add'}
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            ) : null}
 
             <Card className="space-y-4">
               <h2 className="text-lg font-bold">{labels['Order summary']}</h2>

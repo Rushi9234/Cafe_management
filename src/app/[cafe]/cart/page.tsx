@@ -164,6 +164,8 @@ export default async function CafeCartPage({
     'Enter the address.',
     'Too many attempts. Try again later.',
     'Try again',
+    'Add with your order',
+    'Add',
   ];
   const labels: Record<string, string> = {};
   for (const k of keys) labels[k] = t(lang, k);

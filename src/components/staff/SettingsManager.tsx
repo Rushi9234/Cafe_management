@@ -1,14 +1,16 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   rotateTableSecretAction,
   updateCafeSettingsAction,
 } from '@/app/staff/[cafe]/actions';
+import { MfaSettingsCard } from '@/components/staff/MfaSettingsCard';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Switch } from '@/components/ui/Switch';
 import { Toast } from '@/components/ui/Toast';
+import { encodeQrToSvg } from '@/lib/qr';
 import type { CafeSettingsData } from '@/server/owner';
 
 export interface SettingsManagerProps {
@@ -41,10 +43,53 @@ export function SettingsManager({
   );
   const [upiId, setUpiId] = useState(initial.upiId);
   const [fssai, setFssai] = useState(initial.fssai);
+  const [tagline, setTagline] = useState(initial.tagline);
+  const [address, setAddress] = useState(initial.address);
+  const [phone, setPhone] = useState(initial.phone);
+  const [instagramUrl, setInstagramUrl] = useState(initial.instagramUrl);
+  const [mapLat, setMapLat] = useState(
+    initial.mapLat == null ? '' : String(initial.mapLat)
+  );
+  const [mapLng, setMapLng] = useState(
+    initial.mapLng == null ? '' : String(initial.mapLng)
+  );
+  const [specialBannerEnabled, setSpecialBannerEnabled] = useState(
+    initial.specialBannerEnabled
+  );
+  const [specialBannerText, setSpecialBannerText] = useState(
+    initial.specialBannerText
+  );
   const [toast, setToast] = useState<string | null>(null);
 
+  const tableQrCards = useMemo(
+    () =>
+      signedTableUrls.map((t) => {
+        try {
+          const svg = encodeQrToSvg(t.url, 2);
+          return {
+            ...t,
+            svg,
+            dataUrl: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`,
+          };
+        } catch {
+          return { ...t, svg: '', dataUrl: '' };
+        }
+      }),
+    [signedTableUrls]
+  );
+
   const handleSave = async () => {
+    const parsedLat = mapLat.trim() === '' ? null : Number(mapLat);
+    const parsedLng = mapLng.trim() === '' ? null : Number(mapLng);
     const res = await updateCafeSettingsAction(cafeSlug, {
+      tagline,
+      address,
+      phone,
+      instagramUrl,
+      mapLat: parsedLat !== null && Number.isFinite(parsedLat) ? parsedLat : null,
+      mapLng: parsedLng !== null && Number.isFinite(parsedLng) ? parsedLng : null,
+      specialBannerEnabled,
+      specialBannerText,
       opens,
       closes,
       closedWeekday: closedWeekday === '' ? null : Number(closedWeekday),
@@ -57,6 +102,17 @@ export function SettingsManager({
       fssai,
     });
     setToast(res.ok ? labels.Saved : labels['Try again']);
+  };
+
+  const handleDownloadQr = (table: number, svg: string) => {
+    if (!svg) return;
+    const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+    const href = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = href;
+    a.download = `${cafeSlug}-table-${table}-qr.svg`;
+    a.click();
+    URL.revokeObjectURL(href);
   };
 
   const handleRotate = async () => {
@@ -183,23 +239,147 @@ export function SettingsManager({
         </div>
       </Card>
 
-      <Card className="space-y-3 bg-[#211a16] border-[#43362e] print:bg-white print:text-black">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold">Printable A4 Table Links</h2>
+      <Card className="space-y-4 bg-[#211a16] border-[#43362e] print:hidden">
+        <h2 className="text-lg font-bold">
+          {labels['Storefront & Branding'] ?? 'Storefront & Branding'}
+        </h2>
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-semibold">
+            {labels['Show banner on storefront'] ?? 'Show banner on storefront'}
+          </span>
+          <Switch
+            checked={specialBannerEnabled}
+            label={labels['Special banner'] ?? 'Special banner'}
+            onChange={setSpecialBannerEnabled}
+          />
+        </div>
+        <div className="grid gap-3 md:grid-cols-2">
+          <label className="text-sm font-semibold md:col-span-2">
+            {labels['Banner message'] ?? 'Banner message'}
+            <input
+              type="text"
+              maxLength={140}
+              value={specialBannerText}
+              onChange={(e) => setSpecialBannerText(e.target.value)}
+              placeholder="Monsoon Chai Combo ₹49"
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-[#43362e] bg-[#14100e] px-3 text-base"
+            />
+          </label>
+          <label className="text-sm font-semibold">
+            {labels.Tagline ?? 'Tagline'}
+            <input
+              type="text"
+              maxLength={120}
+              value={tagline}
+              onChange={(e) => setTagline(e.target.value)}
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-[#43362e] bg-[#14100e] px-3 text-base"
+            />
+          </label>
+          <label className="text-sm font-semibold">
+            {labels.Phone ?? 'Phone'}
+            <input
+              type="tel"
+              maxLength={30}
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-[#43362e] bg-[#14100e] px-3 text-base"
+            />
+          </label>
+          <label className="text-sm font-semibold md:col-span-2">
+            {labels.Address ?? 'Address'}
+            <input
+              type="text"
+              maxLength={240}
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-[#43362e] bg-[#14100e] px-3 text-base"
+            />
+          </label>
+          <label className="text-sm font-semibold md:col-span-2">
+            {labels['Instagram URL'] ?? 'Instagram URL'}
+            <input
+              type="url"
+              maxLength={200}
+              placeholder="https://instagram.com/yourcafe"
+              value={instagramUrl}
+              onChange={(e) => setInstagramUrl(e.target.value)}
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-[#43362e] bg-[#14100e] px-3 text-base"
+            />
+          </label>
+          <label className="text-sm font-semibold">
+            {labels['Map latitude'] ?? 'Map latitude'}
+            <input
+              type="number"
+              step="any"
+              placeholder="18.6771"
+              value={mapLat}
+              onChange={(e) => setMapLat(e.target.value)}
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-[#43362e] bg-[#14100e] px-3 text-base"
+            />
+          </label>
+          <label className="text-sm font-semibold">
+            {labels['Map longitude'] ?? 'Map longitude'}
+            <input
+              type="number"
+              step="any"
+              placeholder="73.8984"
+              value={mapLng}
+              onChange={(e) => setMapLng(e.target.value)}
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-[#43362e] bg-[#14100e] px-3 text-base"
+            />
+          </label>
+        </div>
+        <Button variant="accent" onClick={handleSave}>
+          {labels.Save}
+        </Button>
+      </Card>
+
+      <MfaSettingsCard
+        cafeSlug={cafeSlug}
+        labels={labels}
+        onToast={(msg) => setToast(msg)}
+      />
+
+      <Card className="space-y-4 bg-[#211a16] border-[#43362e] print:border-0 print:bg-white print:text-black">
+        <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
+          <h2 className="text-lg font-bold">
+            {labels['Printable Table QR Cards'] ?? 'Printable Table QR Cards'}
+          </h2>
           <Button variant="ghost" onClick={() => window.print()}>
-            Print A4
+            {labels['Print A4'] ?? 'Print A4'}
           </Button>
         </div>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-          {signedTableUrls.map((t) => (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 print:grid-cols-3">
+          {tableQrCards.map((t) => (
             <div
               key={t.table}
-              className="rounded-xl border border-[#43362e] p-3 text-center text-xs break-all"
+              className="flex flex-col items-center gap-2 rounded-2xl border border-[#43362e] bg-[#14100e] p-4 text-center print:break-inside-avoid print:border-neutral-400 print:bg-white print:text-black"
             >
               <div className="text-base font-bold">
                 {labels['Table {n}'].replace('{n}', String(t.table))}
               </div>
-              <div className="mt-1 text-[#cdbcae] print:text-black">{t.url}</div>
+              {t.dataUrl ? (
+                <div className="rounded-xl bg-white p-2">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={t.dataUrl}
+                    alt={`QR code for table ${t.table}`}
+                    width={144}
+                    height={144}
+                    className="h-36 w-36"
+                  />
+                </div>
+              ) : null}
+              <p className="text-[11px] text-[#cdbcae] print:text-neutral-700">
+                {labels['Scan to order at this table'] ?? 'Scan to order at this table'}
+              </p>
+              <button
+                type="button"
+                onClick={() => handleDownloadQr(t.table, t.svg)}
+                className="min-h-[44px] w-full rounded-xl border border-[#43362e] bg-[#211a16] px-3 text-xs font-bold text-[#fff7ee] hover:bg-[#33281f] print:hidden"
+              >
+                {labels['Download QR'] ?? 'Download QR'}
+              </button>
             </div>
           ))}
         </div>

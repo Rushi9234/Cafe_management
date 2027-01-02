@@ -47,6 +47,11 @@ export interface CafeMenuData {
   tagline: string;
   address: string;
   phone: string;
+  instagramUrl?: string;
+  mapLat?: number | null;
+  mapLng?: number | null;
+  specialBannerEnabled?: boolean;
+  specialBannerText?: string;
   hours: string;
   opens: string;
   closes: string;
@@ -132,6 +137,11 @@ function loadStaticMenu(slug: CafeSlug): CafeMenuData {
     tagline: data.tagline,
     address: data.address,
     phone: data.phone,
+    instagramUrl: '',
+    mapLat: null,
+    mapLng: null,
+    specialBannerEnabled: false,
+    specialBannerText: '',
     hours: data.hours,
     opens: slug === 'mauli' ? '18:00:00' : '10:00:00',
     closes: slug === 'mauli' ? '23:30:00' : '23:00:00',
@@ -153,7 +163,7 @@ async function loadLiveMenu(slug: CafeSlug): Promise<CafeMenuData> {
   const { data: cafe, error: cafeErr } = await admin
     .from('cafes')
     .select(
-      'id, slug, name, tagline, address, phone, opens, closes, closed_weekday, table_count, taking_orders, delivery_on, delivery_fee, min_delivery, upi_id'
+      'id, slug, name, tagline, address, phone, instagram_url, map_lat, map_lng, special_banner_enabled, special_banner_text, opens, closes, closed_weekday, table_count, taking_orders, delivery_on, delivery_fee, min_delivery, upi_id'
     )
     .eq('slug', slug)
     .maybeSingle();
@@ -237,6 +247,11 @@ async function loadLiveMenu(slug: CafeSlug): Promise<CafeMenuData> {
     tagline: cafe.tagline,
     address: cafe.address,
     phone: cafe.phone,
+    instagramUrl: cafe.instagram_url ?? '',
+    mapLat: typeof cafe.map_lat === 'number' ? cafe.map_lat : null,
+    mapLng: typeof cafe.map_lng === 'number' ? cafe.map_lng : null,
+    specialBannerEnabled: Boolean(cafe.special_banner_enabled),
+    specialBannerText: cafe.special_banner_text ?? '',
     hours: `${cafe.opens.slice(0, 5)} – ${cafe.closes.slice(0, 5)}`,
     opens: cafe.opens,
     closes: cafe.closes,

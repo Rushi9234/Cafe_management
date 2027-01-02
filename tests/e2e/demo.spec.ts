@@ -440,7 +440,8 @@ test.describe('Part 4: /demo and /demo/admin E2E, Beanora dashboard, themes, AI 
       await bottomNav.getByRole('link', { name: /Cart/i }).click();
       await page.waitForURL(`**/${slug}/cart`);
       await page.waitForLoadState('networkidle');
-      await expect(page.getByRole('heading', { name: 'Your order' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Your order', exact: true })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Add with your order' })).toBeVisible();
       await expect(page.getByRole('heading', { name: 'Order summary' })).toBeVisible();
       await assertNoHorizontalOverflow(page);
 

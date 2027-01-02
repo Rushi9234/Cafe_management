@@ -535,6 +535,15 @@ export function CafeShowcase({
         </div>
       ) : null}
 
+      {menu.specialBannerEnabled && menu.specialBannerText?.trim() ? (
+        <div
+          role="status"
+          className="border-b border-[var(--line)] bg-[var(--acc)] px-4 py-2.5 text-center text-sm font-bold text-[var(--onacc)]"
+        >
+          {menu.specialBannerText}
+        </div>
+      ) : null}
+
       {/* Hero */}
       <section
         className="relative overflow-hidden"
@@ -788,7 +797,7 @@ export function CafeShowcase({
                 >
                   {theme.name}
                 </h2>
-                <p className="text-sm text-[var(--mut)]">{labels.tagline}</p>
+                <p className="text-sm text-[var(--mut)]">{menu.tagline || labels.tagline}</p>
 
                 <div className="grid gap-3 pt-2 text-sm sm:grid-cols-2">
                   <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-3.5">
@@ -814,9 +823,15 @@ export function CafeShowcase({
 
                 <div className="flex flex-wrap gap-2.5 pt-2">
                   <a
-                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                      `${theme.name}, ${menu.address}`
-                    )}`}
+                    href={
+                      typeof menu.mapLat === 'number' && typeof menu.mapLng === 'number'
+                        ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                            `${menu.mapLat},${menu.mapLng}`
+                          )}`
+                        : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                            `${theme.name}, ${menu.address}`
+                          )}`
+                    }
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[var(--acc)] px-5 text-sm font-bold text-[var(--onacc)] transition-transform active:scale-[0.97]"
@@ -830,6 +845,17 @@ export function CafeShowcase({
                       className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--soft2)] px-4 text-sm font-semibold text-[var(--ink)]"
                     >
                       {labels['Call cafe'] ?? labels.Call}: {menu.phone}
+                    </a>
+                  ) : null}
+                  {menu.instagramUrl && menu.instagramUrl.startsWith('https://') ? (
+                    <a
+                      href={menu.instagramUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--soft2)] px-4 text-sm font-semibold text-[var(--ink)]"
+                    >
+                      <span>Instagram</span>
+                      <span aria-hidden="true">↗</span>
                     </a>
                   ) : null}
                   <Button variant="ghost" onClick={() => setBookingOpen(true)}>
@@ -867,9 +893,13 @@ export function CafeShowcase({
                 referrerPolicy="no-referrer-when-downgrade"
                 className="h-full min-h-[260px] w-full border-0"
                 src={
-                  theme.slug === 'mauli'
-                    ? 'https://www.openstreetmap.org/export/embed.html?bbox=73.8888%2C18.6765%2C73.8988%2C18.6845&layer=mapnik&marker=18.6805%2C73.8938'
-                    : 'https://www.openstreetmap.org/export/embed.html?bbox=73.8934%2C18.6731%2C73.9034%2C18.6811&layer=mapnik&marker=18.6771%2C73.8984'
+                  typeof menu.mapLat === 'number' && typeof menu.mapLng === 'number'
+                    ? `https://www.openstreetmap.org/export/embed.html?bbox=${encodeURIComponent(
+                        `${(menu.mapLng - 0.005).toFixed(4)},${(menu.mapLat - 0.004).toFixed(4)},${(menu.mapLng + 0.005).toFixed(4)},${(menu.mapLat + 0.004).toFixed(4)}`
+                      )}&layer=mapnik&marker=${encodeURIComponent(`${menu.mapLat},${menu.mapLng}`)}`
+                    : theme.slug === 'mauli'
+                      ? 'https://www.openstreetmap.org/export/embed.html?bbox=73.8888%2C18.6765%2C73.8988%2C18.6845&layer=mapnik&marker=18.6805%2C73.8938'
+                      : 'https://www.openstreetmap.org/export/embed.html?bbox=73.8934%2C18.6731%2C73.9034%2C18.6811&layer=mapnik&marker=18.6771%2C73.8984'
                 }
               />
             </div>
