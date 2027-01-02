@@ -7,14 +7,13 @@ import {
 import type { SalesReport } from '@/server/reports';
 import type { StaffMenuCategory, StaffMenuItem } from '@/server/staff-menu';
 
-export const DEMO_STORAGE_KEY = 'alandi_demo_state_v1';
+export const DEMO_STORAGE_KEY = 'alandi_demo_state_v3';
 export const DEMO_CHANNEL_NAME = 'alandi_demo_channel_v1';
 export const DEMO_ADMIN_USER = 'admin';
 export const DEMO_ADMIN_PASS = 'admin123';
 
 export type DemoOrderStatus =
   | 'new'
-  | 'accepted'
   | 'cooking'
   | 'ready'
   | 'done'
@@ -70,7 +69,7 @@ export interface DemoSettings {
   closeHour: number;
   closedWeekday: number | null;
   takingOrders: boolean;
-  upiId: string;
+  offerDelivery: boolean;
 }
 
 export interface DemoState {
@@ -180,17 +179,41 @@ export function createSeedDemoState(now = new Date()): DemoState {
       addons: [{ id: 'a-icecream', name: 'Ice Cream Scoop', pricePaise: 2500, sort: 0, active: true }],
     },
     {
+      id: 'item-latte',
+      categoryId: 'cat-chai',
+      categoryName: 'Chai & Coffee',
+      name: 'Iced Latte',
+      description: 'Double espresso poured over chilled milk.',
+      photo: '/menu/latte.webp',
+      isBest: false,
+      isSpecial: false,
+      soldOut: false,
+      deletedAt: null,
+      sort: 2,
+      isVeg: true,
+      hasJain: true,
+      hasEgg: false,
+      hasNuts: false,
+      hasMilk: true,
+      versionHash: 'v1-latte',
+      variants: [
+        { id: 'v-latte-reg', name: 'Regular', pricePaise: 9500, sort: 0, active: true },
+        { id: 'v-latte-lg', name: 'Large', pricePaise: 12500, sort: 1, active: true },
+      ],
+      addons: [{ id: 'a-shot', name: 'Extra Espresso Shot', pricePaise: 3000, sort: 0, active: true }],
+    },
+    {
       id: 'item-burger',
       categoryId: 'cat-snacks',
       categoryName: 'Sandwiches & Burgers',
-      name: 'Bombay Veggie Burger',
+      name: 'Crispy Herb Burger',
       description: 'Crispy herb patty with house sauce.',
       photo: '/menu/burger.webp',
       isBest: true,
       isSpecial: false,
       soldOut: false,
       deletedAt: null,
-      sort: 2,
+      sort: 3,
       isVeg: true,
       hasJain: false,
       hasEgg: false,
@@ -204,17 +227,61 @@ export function createSeedDemoState(now = new Date()): DemoState {
       addons: [{ id: 'a-cheese', name: 'Extra Cheese', pricePaise: 2000, sort: 0, active: true }],
     },
     {
+      id: 'item-grill',
+      categoryId: 'cat-snacks',
+      categoryName: 'Sandwiches & Burgers',
+      name: 'Veg Cheese Grill Sandwich',
+      description: 'Toasted 3-layer sandwich with melted cheese & chutney.',
+      photo: '/menu/veggrill.webp',
+      isBest: true,
+      isSpecial: true,
+      soldOut: false,
+      deletedAt: null,
+      sort: 4,
+      isVeg: true,
+      hasJain: true,
+      hasEgg: false,
+      hasNuts: false,
+      hasMilk: true,
+      versionHash: 'v1-grill',
+      variants: [
+        { id: 'v-grill-reg', name: 'Classic', pricePaise: 9000, sort: 0, active: true },
+      ],
+      addons: [{ id: 'a-grill-cheese', name: 'Extra Cheese', pricePaise: 2000, sort: 0, active: true }],
+    },
+    {
+      id: 'item-vadapav',
+      categoryId: 'cat-snacks',
+      categoryName: 'Sandwiches & Burgers',
+      name: 'Classic Vada Pav',
+      description: 'Spiced potato fritter inside buttered pav with garlic chutney.',
+      photo: '/menu/vadapav.webp',
+      isBest: false,
+      isSpecial: false,
+      soldOut: false,
+      deletedAt: null,
+      sort: 5,
+      isVeg: true,
+      hasJain: false,
+      hasEgg: false,
+      hasNuts: false,
+      hasMilk: false,
+      versionHash: 'v1-vadapav',
+      variants: [{ id: 'v-vp-reg', name: 'Regular', pricePaise: 4000, sort: 0, active: true }],
+      addons: [],
+    },
+    {
       id: 'item-fries',
       categoryId: 'cat-pizza',
       categoryName: 'Pizzas & Fries',
       name: 'Masala Fries',
-      description: 'Crisp golden fries with peri-peri.',
+      description: 'Crisp golden fries with house spice blend.',
       photo: '/menu/fries.webp',
       isBest: false,
       isSpecial: false,
       soldOut: false,
       deletedAt: null,
-      sort: 3,
+      sort: 6,
       isVeg: true,
       hasJain: false,
       hasEgg: false,
@@ -223,6 +290,27 @@ export function createSeedDemoState(now = new Date()): DemoState {
       versionHash: 'v1-fries',
       variants: [{ id: 'v-fries-reg', name: 'Regular', pricePaise: 9000, sort: 0, active: true }],
       addons: [],
+    },
+    {
+      id: 'item-peri',
+      categoryId: 'cat-pizza',
+      categoryName: 'Pizzas & Fries',
+      name: 'Peri Peri Fries',
+      description: 'Tangy chilli-garlic dusted fries with mayo dip.',
+      photo: '/menu/peri.webp',
+      isBest: true,
+      isSpecial: false,
+      soldOut: false,
+      deletedAt: null,
+      sort: 7,
+      isVeg: true,
+      hasJain: false,
+      hasEgg: false,
+      hasNuts: false,
+      hasMilk: true,
+      versionHash: 'v1-peri',
+      variants: [{ id: 'v-peri-reg', name: 'Regular', pricePaise: 9900, sort: 0, active: true }],
+      addons: [{ id: 'a-peri-dip', name: 'Cheese Dip', pricePaise: 2500, sort: 0, active: true }],
     },
     {
       id: 'item-pizza',
@@ -235,7 +323,7 @@ export function createSeedDemoState(now = new Date()): DemoState {
       isSpecial: true,
       soldOut: false,
       deletedAt: null,
-      sort: 4,
+      sort: 8,
       isVeg: true,
       hasJain: true,
       hasEgg: false,
@@ -245,6 +333,30 @@ export function createSeedDemoState(now = new Date()): DemoState {
       variants: [
         { id: 'v-pizza-8', name: '8 inch', pricePaise: 18000, sort: 0, active: true },
         { id: 'v-pizza-10', name: '10 inch', pricePaise: 24000, sort: 1, active: true },
+      ],
+      addons: [{ id: 'a-pizza-cheese', name: 'Extra Mozzarella', pricePaise: 4000, sort: 0, active: true }],
+    },
+    {
+      id: 'item-margherita',
+      categoryId: 'cat-pizza',
+      categoryName: 'Pizzas & Fries',
+      name: 'Margherita Pizza',
+      description: 'Classic tomato basil sauce with mozzarella.',
+      photo: '/menu/margherita.webp',
+      isBest: false,
+      isSpecial: false,
+      soldOut: false,
+      deletedAt: null,
+      sort: 9,
+      isVeg: true,
+      hasJain: true,
+      hasEgg: false,
+      hasNuts: false,
+      hasMilk: true,
+      versionHash: 'v1-margherita',
+      variants: [
+        { id: 'v-marg-8', name: '8 inch', pricePaise: 16000, sort: 0, active: true },
+        { id: 'v-marg-10', name: '10 inch', pricePaise: 22000, sort: 1, active: true },
       ],
       addons: [],
     },
@@ -259,7 +371,7 @@ export function createSeedDemoState(now = new Date()): DemoState {
       isSpecial: false,
       soldOut: false,
       deletedAt: null,
-      sort: 5,
+      sort: 10,
       isVeg: true,
       hasJain: null,
       hasEgg: false,
@@ -267,7 +379,7 @@ export function createSeedDemoState(now = new Date()): DemoState {
       hasMilk: true,
       versionHash: 'v1-brownie',
       variants: [{ id: 'v-brownie-reg', name: 'Single', pricePaise: 12000, sort: 0, active: true }],
-      addons: [],
+      addons: [{ id: 'a-brownie-ice', name: 'Vanilla Scoop', pricePaise: 3000, sort: 0, active: true }],
     },
     {
       id: 'item-cookie',
@@ -280,58 +392,160 @@ export function createSeedDemoState(now = new Date()): DemoState {
       isSpecial: false,
       soldOut: false,
       deletedAt: null,
-      sort: 6,
+      sort: 11,
       isVeg: true,
       hasJain: null,
       hasEgg: null,
       hasNuts: true,
       hasMilk: true,
       versionHash: 'v1-cookie',
-      variants: [{ id: 'v-cookie-reg', name: 'Bowl', pricePaise: 14000, sort: 0, active: true }],
+      variants: [{ id: 'v-cookie-reg', name: 'Sharing', pricePaise: 14000, sort: 0, active: true }],
       addons: [],
+    },
+    {
+      id: 'item-waffle',
+      categoryId: 'cat-dessert',
+      categoryName: 'Waffles & Desserts',
+      name: 'Belgian Choco Waffle',
+      description: 'Crisp warm waffle with Belgian dark chocolate.',
+      photo: '/menu/wdrizzle.webp',
+      isBest: true,
+      isSpecial: true,
+      soldOut: false,
+      deletedAt: null,
+      sort: 12,
+      isVeg: true,
+      hasJain: null,
+      hasEgg: false,
+      hasNuts: false,
+      hasMilk: true,
+      versionHash: 'v1-waffle',
+      variants: [
+        { id: 'v-waffle-reg', name: 'Single', pricePaise: 13000, sort: 0, active: true },
+        { id: 'v-waffle-dbl', name: 'Sharing', pricePaise: 21000, sort: 1, active: true },
+      ],
+      addons: [{ id: 'a-waffle-berry', name: 'Berry Compote', pricePaise: 3500, sort: 0, active: true }],
+    },
+    {
+      id: 'item-shake',
+      categoryId: 'cat-chai',
+      categoryName: 'Chai & Coffee',
+      name: 'Belgian Chocolate Shake',
+      description: 'Rich dark cocoa blended with chilled milk & cream.',
+      photo: '/menu/shake.webp',
+      isBest: true,
+      isSpecial: false,
+      soldOut: false,
+      deletedAt: null,
+      sort: 13,
+      isVeg: true,
+      hasJain: true,
+      hasEgg: false,
+      hasNuts: false,
+      hasMilk: true,
+      versionHash: 'v1-shake',
+      variants: [
+        { id: 'v-shake-reg', name: 'Regular', pricePaise: 12000, sort: 0, active: true },
+        { id: 'v-shake-lg', name: 'Large', pricePaise: 16000, sort: 1, active: true },
+      ],
+      addons: [{ id: 'a-shake-ice', name: 'Vanilla Scoop', pricePaise: 3000, sort: 0, active: true }],
+    },
+    {
+      id: 'item-samosa',
+      categoryId: 'cat-snacks',
+      categoryName: 'Sandwiches & Burgers',
+      name: 'Samosa & Chai Combo',
+      description: 'Crisp spiced samosa served hot with tamarind & mint chutney.',
+      photo: '/menu/samosa.webp',
+      isBest: false,
+      isSpecial: true,
+      soldOut: false,
+      deletedAt: null,
+      sort: 14,
+      isVeg: true,
+      hasJain: false,
+      hasEgg: false,
+      hasNuts: false,
+      hasMilk: false,
+      versionHash: 'v1-samosa',
+      variants: [{ id: 'v-samosa-reg', name: 'Regular', pricePaise: 6500, sort: 0, active: true }],
+      addons: [{ id: 'a-samosa-ginger', name: 'Extra Ginger', pricePaise: 500, sort: 0, active: true }],
+    },
+    {
+      id: 'item-pavbhaji',
+      categoryId: 'cat-snacks',
+      categoryName: 'Sandwiches & Burgers',
+      name: 'Butter Pav Bhaji',
+      description: 'Slow-simmered mashed veggies finished with roasted pav.',
+      photo: '/menu/pavbhaji.webp',
+      isBest: true,
+      isSpecial: false,
+      soldOut: false,
+      deletedAt: null,
+      sort: 15,
+      isVeg: true,
+      hasJain: false,
+      hasEgg: false,
+      hasNuts: false,
+      hasMilk: true,
+      versionHash: 'v1-pavbhaji',
+      variants: [
+        { id: 'v-pb-reg', name: 'Classic', pricePaise: 11000, sort: 0, active: true },
+        { id: 'v-pb-ch', name: 'Double Cheese', pricePaise: 14000, sort: 1, active: true },
+      ],
+      addons: [{ id: 'a-pb-cheese', name: 'Extra Cheese', pricePaise: 2000, sort: 0, active: true }],
     },
   ];
 
-  // Seed 60 days of deterministic IST orders (>=48 orders, >=30 in last 14 days for suggestions)
+  // Seed seasonal history (days 359..60 every 3 days) + dense last 60 days (>=30 orders in 14d)
   const today = todayIstDate(now);
   const orders: DemoOrder[] = [];
   let token = 101;
 
-  for (let dOffset = 59; dOffset >= 0; dOffset--) {
+  for (let dOffset = 359; dOffset >= 0; dOffset--) {
+    if (dOffset >= 60 && dOffset % 3 !== 0) continue;
     const ymd = shiftIst(today, -dOffset);
-    const countForDay = dOffset < 14 ? (dOffset % 2 === 0 ? 3 : 2) : dOffset % 3 === 0 ? 2 : 1;
+    const monthNum = Number(ymd.slice(5, 7)); // 1..12
+    const season: 'summer' | 'monsoon' | 'winter' =
+      monthNum >= 3 && monthNum <= 6
+        ? 'summer'
+        : monthNum >= 7 && monthNum <= 9
+          ? 'monsoon'
+          : 'winter';
+
+    const countForDay =
+      dOffset >= 60
+        ? 1
+        : dOffset < 14
+          ? dOffset % 2 === 0
+            ? 3
+            : 2
+          : dOffset % 3 === 0
+            ? 2
+            : 1;
+
     for (let k = 0; k < countForDay; k++) {
-      const hour = 10 + ((dOffset + k * 4) % 10); // 10..19 IST
+      const hour = 10 + ((dOffset + k * 4) % 11); // 10..20 IST
       const created = new Date(`${ymd}T${String(hour).padStart(2, '0')}:15:00+05:30`);
       const cooking = new Date(created.getTime() + 2 * 60_000);
       const ready = new Date(created.getTime() + (9 + (dOffset % 8)) * 60_000);
 
-      const isCancelled = dOffset > 2 && dOffset % 11 === 0 && k === 0;
-      const isLiveToday = dOffset === 0 && k === countForDay - 1;
+      const isCancelled = dOffset > 2 && dOffset < 60 && dOffset % 11 === 0 && k === 0;
+      const liveStatus: DemoOrderStatus =
+        dOffset === 0
+          ? k === countForDay - 1
+            ? 'new'
+            : k === countForDay - 2
+              ? 'cooking'
+              : 'ready'
+          : isCancelled
+            ? 'cancelled'
+            : 'done';
 
+      const pick = (dOffset + k) % 6;
       const selectedItems: DemoOrderItem[] =
-        (dOffset + k) % 3 === 0
-          ? [
-              {
-                itemId: 'item-chai',
-                itemName: 'Masala Chai',
-                variantName: 'Regular',
-                qty: 2,
-                unitPaise: 2500,
-                lineTotalPaise: 5000,
-                addons: [],
-              },
-              {
-                itemId: 'item-burger',
-                itemName: 'Bombay Veggie Burger',
-                variantName: 'Classic',
-                qty: 1,
-                unitPaise: 11000,
-                lineTotalPaise: 11000,
-                addons: [],
-              },
-            ]
-          : (dOffset + k) % 2 === 0
+        season === 'summer'
+          ? pick === 0 || pick === 1
             ? [
                 {
                   itemId: 'item-coldcoffee',
@@ -340,37 +554,205 @@ export function createSeedDemoState(now = new Date()): DemoState {
                   qty: 2,
                   unitPaise: 8000,
                   lineTotalPaise: 16000,
+                  addons: ['Ice Cream Scoop'],
+                },
+                {
+                  itemId: 'item-peri',
+                  itemName: 'Peri Peri Fries',
+                  variantName: 'Regular',
+                  qty: 1,
+                  unitPaise: 9900,
+                  lineTotalPaise: 9900,
                   addons: [],
                 },
               ]
-            : [
-                {
-                  itemId: 'item-pizza',
-                  itemName: 'Cheese Corn Pizza',
-                  variantName: '8 inch',
-                  qty: 1,
-                  unitPaise: 18000,
-                  lineTotalPaise: 18000,
-                  addons: [],
-                },
-                {
-                  itemId: 'item-fries',
-                  itemName: 'Masala Fries',
-                  variantName: 'Regular',
-                  qty: 1,
-                  unitPaise: 9000,
-                  lineTotalPaise: 9000,
-                  addons: [],
-                },
-              ];
+            : pick === 2
+              ? [
+                  {
+                    itemId: 'item-latte',
+                    itemName: 'Iced Latte',
+                    variantName: 'Large',
+                    qty: 1,
+                    unitPaise: 12500,
+                    lineTotalPaise: 12500,
+                    addons: [],
+                  },
+                  {
+                    itemId: 'item-grill',
+                    itemName: 'Veg Cheese Grill Sandwich',
+                    variantName: 'Classic',
+                    qty: 1,
+                    unitPaise: 9000,
+                    lineTotalPaise: 9000,
+                    addons: [],
+                  },
+                ]
+              : [
+                  {
+                    itemId: 'item-burger',
+                    itemName: 'Crispy Herb Burger',
+                    variantName: 'Classic',
+                    qty: 1,
+                    unitPaise: 11000,
+                    lineTotalPaise: 11000,
+                    addons: [],
+                  },
+                  {
+                    itemId: 'item-chai',
+                    itemName: 'Masala Chai',
+                    variantName: 'Regular',
+                    qty: 1,
+                    unitPaise: 2500,
+                    lineTotalPaise: 2500,
+                    addons: [],
+                  },
+                ]
+          : season === 'monsoon'
+            ? pick <= 2
+              ? [
+                  {
+                    itemId: 'item-chai',
+                    itemName: 'Masala Chai',
+                    variantName: 'Large',
+                    qty: 2,
+                    unitPaise: 4000,
+                    lineTotalPaise: 8000,
+                    addons: ['Extra Ginger'],
+                  },
+                  {
+                    itemId: 'item-vadapav',
+                    itemName: 'Classic Vada Pav',
+                    variantName: 'Regular',
+                    qty: 2,
+                    unitPaise: 4000,
+                    lineTotalPaise: 8000,
+                    addons: [],
+                  },
+                ]
+              : pick <= 4
+                ? [
+                    {
+                      itemId: 'item-grill',
+                      itemName: 'Veg Cheese Grill Sandwich',
+                      variantName: 'Classic',
+                      qty: 1,
+                      unitPaise: 9000,
+                      lineTotalPaise: 9000,
+                      addons: [],
+                    },
+                    {
+                      itemId: 'item-fries',
+                      itemName: 'Masala Fries',
+                      variantName: 'Regular',
+                      qty: 1,
+                      unitPaise: 9000,
+                      lineTotalPaise: 9000,
+                      addons: [],
+                    },
+                  ]
+                : [
+                    {
+                      itemId: 'item-pizza',
+                      itemName: 'Cheese Corn Pizza',
+                      variantName: '8 inch',
+                      qty: 1,
+                      unitPaise: 18000,
+                      lineTotalPaise: 18000,
+                      addons: [],
+                    },
+                  ]
+            : pick <= 1
+              ? [
+                  {
+                    itemId: 'item-waffle',
+                    itemName: 'Belgian Choco Waffle',
+                    variantName: 'Single',
+                    qty: 1,
+                    unitPaise: 13000,
+                    lineTotalPaise: 13000,
+                    addons: [],
+                  },
+                  {
+                    itemId: 'item-chai',
+                    itemName: 'Masala Chai',
+                    variantName: 'Regular',
+                    qty: 2,
+                    unitPaise: 2500,
+                    lineTotalPaise: 5000,
+                    addons: [],
+                  },
+                ]
+              : pick <= 3
+                ? [
+                    {
+                      itemId: 'item-brownie',
+                      itemName: 'Warm Chocolate Brownie',
+                      variantName: 'Single',
+                      qty: 2,
+                      unitPaise: 12000,
+                      lineTotalPaise: 24000,
+                      addons: [],
+                    },
+                  ]
+                : pick === 4
+                  ? [
+                      {
+                        itemId: 'item-pizza',
+                        itemName: 'Cheese Corn Pizza',
+                        variantName: '8 inch',
+                        qty: 1,
+                        unitPaise: 18000,
+                        lineTotalPaise: 18000,
+                        addons: [],
+                      },
+                      {
+                        itemId: 'item-fries',
+                        itemName: 'Masala Fries',
+                        variantName: 'Regular',
+                        qty: 1,
+                        unitPaise: 9000,
+                        lineTotalPaise: 9000,
+                        addons: [],
+                      },
+                    ]
+                  : [
+                      {
+                        itemId: 'item-burger',
+                        itemName: 'Crispy Herb Burger',
+                        variantName: 'Double Cheese',
+                        qty: 1,
+                        unitPaise: 15000,
+                        lineTotalPaise: 15000,
+                        addons: [],
+                      },
+                      {
+                        itemId: 'item-coldcoffee',
+                        itemName: 'Cold Coffee',
+                        variantName: 'Regular',
+                        qty: 1,
+                        unitPaise: 8000,
+                        lineTotalPaise: 8000,
+                        addons: [],
+                      },
+                    ];
 
       const totalPaise = selectedItems.reduce((s, x) => s + x.lineTotalPaise, 0);
-      const mode =
-        (dOffset + k) % 3 === 0
-          ? 'dine_in'
-          : (dOffset + k) % 2 === 0
-            ? 'pickup'
-            : 'delivery';
+      const mode: DemoOrder['mode'] =
+        dOffset === 0
+          ? k === countForDay - 1 || k === countForDay - 2
+            ? 'dine_in'
+            : 'pickup'
+          : (dOffset + k) % 3 === 0
+            ? 'dine_in'
+            : (dOffset + k) % 2 === 0
+              ? 'pickup'
+              : 'delivery';
+      const tableNo =
+        mode === 'dine_in'
+          ? dOffset === 0 && k === countForDay - 1
+            ? '2'
+            : String(((dOffset + k) % 5) + 1)
+          : null;
       const payMethod = (dOffset + k) % 2 === 0 ? 'upi' : 'cash';
 
       orders.push({
@@ -379,18 +761,22 @@ export function createSeedDemoState(now = new Date()): DemoState {
         token,
         code: String(1000 + ((token * 37) % 9000)),
         mode,
-        tableNo: mode === 'dine_in' ? String((k % 5) + 1) : null,
+        tableNo,
         guestName: `Guest ${token}`,
         guestPhone: `9800000${String(token).slice(-3)}`,
         address: mode === 'delivery' ? 'Near MIT Gate, Alandi' : null,
-        note: null,
+        note: liveStatus === 'cooking' ? 'Less spicy' : null,
         payMethod,
-        status: isCancelled ? 'cancelled' : isLiveToday ? 'new' : 'done',
+        status: liveStatus,
         totalPaise,
         createdAt: created.toISOString(),
-        cookingAt: isCancelled || isLiveToday ? null : cooking.toISOString(),
-        readyAt: isCancelled || isLiveToday ? null : ready.toISOString(),
-        paidAt: isCancelled || isLiveToday ? null : ready.toISOString(),
+        cookingAt:
+          liveStatus === 'cooking' || liveStatus === 'ready' || liveStatus === 'done'
+            ? cooking.toISOString()
+            : null,
+        readyAt:
+          liveStatus === 'ready' || liveStatus === 'done' ? ready.toISOString() : null,
+        paidAt: liveStatus === 'done' ? ready.toISOString() : null,
         cancelledAt: isCancelled ? cooking.toISOString() : null,
         cancelReason: isCancelled ? 'Guest changed mind' : null,
         cancelledBy: isCancelled ? 'Demo Staff' : null,
@@ -403,7 +789,7 @@ export function createSeedDemoState(now = new Date()): DemoState {
   return {
     categories,
     items,
-    orders,
+    orders: orders.reverse(),
     bookings: [
       {
         id: 'demo-bk-1',
@@ -430,13 +816,32 @@ export function createSeedDemoState(now = new Date()): DemoState {
       closeHour: 23,
       closedWeekday: null,
       takingOrders: true,
-      upiId: 'democafe@upi',
+      offerDelivery: true,
     },
     team: [
       { name: 'Demo Owner', role: 'owner', active: true },
       { name: 'Demo Manager', role: 'manager', active: true },
       { name: 'Demo Kitchen', role: 'kitchen', active: true },
     ],
+  };
+}
+
+function normalizeDemoState(parsed: DemoState): DemoState {
+  return {
+    ...parsed,
+    orders: parsed.orders.map((o) => ({
+      ...o,
+      status:
+        (o.status as string) === 'accepted' ? ('cooking' as DemoOrderStatus) : o.status,
+    })),
+    settings: {
+      name: parsed.settings?.name ?? 'Demo Cafe',
+      openHour: parsed.settings?.openHour ?? 9,
+      closeHour: parsed.settings?.closeHour ?? 23,
+      closedWeekday: parsed.settings?.closedWeekday ?? null,
+      takingOrders: parsed.settings?.takingOrders ?? true,
+      offerDelivery: parsed.settings?.offerDelivery ?? true,
+    },
   };
 }
 
@@ -449,8 +854,9 @@ export function loadDemoState(): DemoState {
     if (raw) {
       const parsed = JSON.parse(raw) as DemoState;
       if (parsed && Array.isArray(parsed.items) && Array.isArray(parsed.orders)) {
-        memoryFallback = parsed;
-        return parsed;
+        const normalized = normalizeDemoState(parsed);
+        memoryFallback = normalized;
+        return normalized;
       }
     }
   } catch {
@@ -769,6 +1175,48 @@ export function answerDemoQuestion(
     };
   }
 
+  if (q.includes('delivery') || q.includes('pickup') || q.includes('dine')) {
+    return {
+      reportName: 'sales_by_mode',
+      dateRange: `${from} → ${today}`,
+      answer:
+        report.byMode.length === 0
+          ? 'No orders in this range.'
+          : report.byMode
+              .map(
+                (m) =>
+                  `${m.mode}: ${m.orders} orders (₹${(m.totalPaise / 100).toFixed(2)})`
+              )
+              .join(' · '),
+      rows: report.byMode.map((m) => ({
+        Mode: m.mode,
+        Orders: m.orders,
+        'Total INR': (m.totalPaise / 100).toFixed(2),
+      })),
+    };
+  }
+
+  if (q.includes('upi') || q.includes('cash') || q.includes('pay')) {
+    return {
+      reportName: 'sales_by_payment',
+      dateRange: `${from} → ${today}`,
+      answer:
+        report.byPay.length === 0
+          ? 'No orders in this range.'
+          : report.byPay
+              .map(
+                (p) =>
+                  `${p.pay.toUpperCase()}: ${p.orders} orders (₹${(p.totalPaise / 100).toFixed(2)})`
+              )
+              .join(' · '),
+      rows: report.byPay.map((p) => ({
+        Payment: p.pay.toUpperCase(),
+        Orders: p.orders,
+        'Total INR': (p.totalPaise / 100).toFixed(2),
+      })),
+    };
+  }
+
   const top = report.byItem[0];
   return {
     reportName: 'best_sellers',
@@ -792,6 +1240,7 @@ export function placeDemoOrder(
     guestName: string;
     guestPhone: string;
     address: string | null;
+    note?: string | null;
     payMethod: 'cash' | 'upi';
     totalPaise: number;
     items: DemoOrderItem[];
@@ -800,6 +1249,10 @@ export function placeDemoOrder(
   const token = Math.max(100, ...state.orders.map((o) => o.token)) + 1;
   const now = Date.now();
   const code = String(1000 + Math.floor(Math.random() * 9000));
+  const computedTotalPaise = input.items.reduce(
+    (s, line) => s + line.lineTotalPaise,
+    0
+  );
   const order: DemoOrder = {
     id: `demo-ord-${now}`,
     trackKey: `demo-track-${now}`,
@@ -810,10 +1263,10 @@ export function placeDemoOrder(
     guestName: input.guestName,
     guestPhone: input.guestPhone,
     address: input.address,
-    note: null,
+    note: input.note?.trim() ? input.note.trim() : null,
     payMethod: input.payMethod,
     status: 'new',
-    totalPaise: input.totalPaise,
+    totalPaise: computedTotalPaise > 0 ? computedTotalPaise : input.totalPaise,
     createdAt: new Date(now).toISOString(),
     cookingAt: null,
     readyAt: null,
@@ -829,5 +1282,99 @@ export function placeDemoOrder(
   };
   saveDemoState(nextState);
   return { nextState, order };
+}
+
+export function moveDemoOrder(
+  state: DemoState,
+  orderId: string,
+  nextStatus: DemoOrderStatus,
+  opts?: { code?: string; reason?: string; actor?: string }
+):
+  | { ok: true; nextState: DemoState }
+  | { ok: false; code: 'NOT_FOUND' | 'BAD_TRANSITION' | 'BAD_CODE' } {
+  const order = state.orders.find((o) => o.id === orderId);
+  if (!order) return { ok: false, code: 'NOT_FOUND' };
+
+  const validNext: Record<DemoOrderStatus, DemoOrderStatus[]> = {
+    new: ['cooking', 'cancelled'],
+    cooking: ['ready', 'cancelled'],
+    ready: ['done'],
+    done: [],
+    cancelled: [],
+  };
+
+  if (!validNext[order.status].includes(nextStatus)) {
+    return { ok: false, code: 'BAD_TRANSITION' };
+  }
+
+  if (nextStatus === 'done' && order.mode !== 'dine_in') {
+    const entered = (opts?.code ?? '').trim();
+    if (!entered || entered !== order.code) {
+      return { ok: false, code: 'BAD_CODE' };
+    }
+  }
+
+  const nowIso = new Date().toISOString();
+  const nextState: DemoState = {
+    ...state,
+    orders: state.orders.map((o) =>
+      o.id === orderId
+        ? {
+            ...o,
+            status: nextStatus,
+            cookingAt: nextStatus === 'cooking' ? o.cookingAt ?? nowIso : o.cookingAt,
+            readyAt: nextStatus === 'ready' ? o.readyAt ?? nowIso : o.readyAt,
+            cancelledAt: nextStatus === 'cancelled' ? nowIso : o.cancelledAt,
+            cancelReason:
+              nextStatus === 'cancelled'
+                ? opts?.reason?.trim() || 'Cancelled by staff'
+                : o.cancelReason,
+            cancelledBy:
+              nextStatus === 'cancelled'
+                ? opts?.actor ?? 'Demo Staff'
+                : o.cancelledBy,
+          }
+        : o
+    ),
+  };
+  saveDemoState(nextState);
+  return { ok: true, nextState };
+}
+
+export function cancelDemoOrderAsGuest(
+  state: DemoState,
+  orderId: string
+): { ok: true; nextState: DemoState } | { ok: false; code: 'NOT_FOUND' | 'ALREADY_MOVED' } {
+  const order = state.orders.find((o) => o.id === orderId);
+  if (!order) return { ok: false, code: 'NOT_FOUND' };
+  if (order.status !== 'new') return { ok: false, code: 'ALREADY_MOVED' };
+  const nextState: DemoState = {
+    ...state,
+    orders: state.orders.map((o) =>
+      o.id === orderId
+        ? {
+            ...o,
+            status: 'cancelled',
+            cancelledAt: new Date().toISOString(),
+            cancelReason: 'Guest cancelled',
+            cancelledBy: 'Guest',
+          }
+        : o
+    ),
+  };
+  saveDemoState(nextState);
+  return { ok: true, nextState };
+}
+
+export function markDemoOrderPaid(state: DemoState, orderId: string): DemoState {
+  const nowIso = new Date().toISOString();
+  const nextState: DemoState = {
+    ...state,
+    orders: state.orders.map((o) =>
+      o.id === orderId && !o.paidAt ? { ...o, paidAt: nowIso } : o
+    ),
+  };
+  saveDemoState(nextState);
+  return nextState;
 }
 

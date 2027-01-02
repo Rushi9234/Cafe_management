@@ -14,7 +14,12 @@ import {
 } from '@/server/staff-ops';
 
 type ActionResult<T = unknown> =
-  | { ok: true; data?: T }
+  | {
+      ok: true;
+      data?: T;
+      updatedAt?: string;
+      restored?: import('@/server/staff-ops').RestoredDishInfo;
+    }
   | { ok: false; code: string; detail?: string };
 
 function fail(err: unknown): ActionResult<never> {
@@ -104,8 +109,8 @@ export async function softDeleteMenuItemAction(
   restore = false
 ): Promise<ActionResult> {
   try {
-    await softDeleteMenuItem(cafeSlug, itemId, restore);
-    return { ok: true };
+    const restored = await softDeleteMenuItem(cafeSlug, itemId, restore);
+    return restored ? { ok: true, restored } : { ok: true };
   } catch (err) {
     return fail(err);
   }
@@ -213,9 +218,12 @@ export async function saveDishAction(
   >[1]
 ): Promise<ActionResult<string>> {
   try {
-    const { saveDishWithConflictCheck } = await import('@/server/staff-menu');
+    const { getItemUpdatedAt, saveDishWithConflictCheck } = await import(
+      '@/server/staff-menu'
+    );
     const id = await saveDishWithConflictCheck(cafeSlug, payload);
-    return { ok: true, data: id };
+    const updatedAt = await getItemUpdatedAt(cafeSlug, id);
+    return { ok: true, data: id, updatedAt };
   } catch (err) {
     return fail(err);
   }

@@ -6,6 +6,7 @@ import { getOwnerSuggestions } from '@/server/suggestions';
 import { requireStaffPage } from '@/server/staff-page';
 import { OwnerAssistant } from '@/components/staff/OwnerAssistant';
 import { SalesDashboard } from '@/components/staff/SalesDashboard';
+import { StaffAccessFallback } from '@/components/staff/StaffAccessFallback';
 import { SuggestionsCard } from '@/components/staff/SuggestionsCard';
 import { StaffShell } from '@/components/staff/StaffShell';
 
@@ -21,11 +22,7 @@ export default async function StaffSalesPage({
   const [{ cafe }, sp] = await Promise.all([params, searchParams]);
   const auth = await requireStaffPage(cafe, 'owner');
   if (!auth.ok) {
-    return (
-      <main className="p-6 text-[#fff7ee]">
-        <p>{t(auth.lang, 'Your role cannot open this.')}</p>
-      </main>
-    );
+    return <StaffAccessFallback auth={auth} />;
   }
 
   const today = todayIstDate();
@@ -93,6 +90,12 @@ export default async function StaffSalesPage({
     'Show as table',
     'Show as chart',
     'Sample data',
+    'Period comparison',
+    'High demand',
+    'Low demand',
+    'Top sellers',
+    'Slow movers',
+    'Sold',
   ];
   const labels: Record<string, string> = {};
   for (const k of keys) labels[k] = t(auth.lang, k);

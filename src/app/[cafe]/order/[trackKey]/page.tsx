@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { OrderTracker } from '@/components/guest/OrderTracker';
+import { AppError } from '@/lib/errors';
 import { LANG_COOKIE, normalizeLang, t } from '@/lib/i18n';
-import { getOrderByTrackKey } from '@/server/orders';
+import { getOrderByTrackKey, type GuestOrderView } from '@/server/orders';
 import { getTheme } from '@/themes';
 
 export const dynamic = 'force-dynamic';
@@ -21,12 +23,43 @@ export default async function GuestOrderPage({
   const theme = getTheme(cafe);
   if (!theme) notFound();
 
-  const order = await getOrderByTrackKey(trackKey);
+  const lang = normalizeLang(cookieStore.get(LANG_COOKIE)?.value);
+  let order: GuestOrderView | null;
+  try {
+    order = await getOrderByTrackKey(trackKey);
+  } catch (err) {
+    if (err instanceof AppError && err.code === 'CONFIG_MISSING') {
+      return (
+        <main
+          data-cafe={theme.slug}
+          className="flex min-h-screen items-center justify-center px-4 py-10"
+          style={{ backgroundColor: theme.colors.bg, color: theme.colors.ink }}
+        >
+          <div
+            className="w-full max-w-md space-y-4 rounded-2xl border p-6 text-center"
+            style={{ backgroundColor: theme.colors.card, borderColor: theme.colors.line }}
+          >
+            <h1 className="text-2xl font-bold">{theme.name}</h1>
+            <p className="text-sm" style={{ color: theme.colors.mut }}>
+              {t(lang, 'Live order tracking is not available right now.')}
+            </p>
+            <Link
+              href={`/${theme.slug}`}
+              className="inline-flex min-h-[44px] items-center justify-center rounded-xl px-5 text-sm font-semibold"
+              style={{ backgroundColor: theme.colors.acc, color: theme.colors.onAcc }}
+            >
+              {t(lang, 'Home')}
+            </Link>
+          </div>
+        </main>
+      );
+    }
+    throw err;
+  }
+
   if (!order || order.cafeSlug !== cafe) {
     notFound();
   }
-
-  const lang = normalizeLang(cookieStore.get(LANG_COOKIE)?.value);
   const keys = [
     'We got your order',
     'It is on the fire',

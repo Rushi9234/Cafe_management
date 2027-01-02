@@ -1,26 +1,48 @@
 import type { Metadata } from 'next';
-import { Anton, Hind, Lilita_One } from 'next/font/google';
+import localFont from 'next/font/local';
 import { cookies, headers } from 'next/headers';
 import { LANG_COOKIE, normalizeLang } from '@/lib/i18n';
 import './globals.css';
 
-const anton = Anton({
+const anton = localFont({
+  src: '../../public/fonts/anton/Anton-Regular.ttf',
   weight: '400',
-  subsets: ['latin'],
+  style: 'normal',
   variable: '--font-anton',
   display: 'swap',
 });
 
-const lilitaOne = Lilita_One({
+const lilitaOne = localFont({
+  src: '../../public/fonts/lilita-one/LilitaOne-Regular.ttf',
   weight: '400',
-  subsets: ['latin'],
+  style: 'normal',
   variable: '--font-lilita',
   display: 'swap',
 });
 
-const hind = Hind({
-  weight: ['400', '500', '600', '700'],
-  subsets: ['latin', 'devanagari'],
+const hind = localFont({
+  src: [
+    {
+      path: '../../public/fonts/hind/Hind-Regular.ttf',
+      weight: '400',
+      style: 'normal',
+    },
+    {
+      path: '../../public/fonts/hind/Hind-Medium.ttf',
+      weight: '500',
+      style: 'normal',
+    },
+    {
+      path: '../../public/fonts/hind/Hind-SemiBold.ttf',
+      weight: '600',
+      style: 'normal',
+    },
+    {
+      path: '../../public/fonts/hind/Hind-Bold.ttf',
+      weight: '700',
+      style: 'normal',
+    },
+  ],
   variable: '--font-hind',
   display: 'swap',
 });

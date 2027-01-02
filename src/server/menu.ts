@@ -1,9 +1,14 @@
 import 'server-only';
 import { unstable_cache } from 'next/cache';
 import rawMenu from '../../supabase/menu.json';
+import { AppError } from '@/lib/errors';
 import { rupeesToPaise } from '@/lib/money';
 import { getSupabaseAdmin } from '@/server/db';
-import { getEnv } from '@/server/env';
+import {
+  getEnv,
+  getSupabaseConfigStatus,
+  logPartialSupabaseConfig,
+} from '@/server/env';
 import type { CafeSlug } from '@/themes/types';
 
 export interface MenuVariant {
@@ -153,25 +158,33 @@ async function loadLiveMenu(slug: CafeSlug): Promise<CafeMenuData> {
     .eq('slug', slug)
     .maybeSingle();
 
-  if (cafeErr || !cafe) {
-    return loadStaticMenu(slug);
+  if (cafeErr) {
+    throw new AppError('UNKNOWN', 'Live menu unavailable', 503);
+  }
+  if (!cafe) {
+    throw new AppError('NO_CAFE', 'Cafe not found in database', 404);
   }
 
-  const [{ data: cats }, { data: rawItems }] = await Promise.all([
-    admin
-      .from('categories')
-      .select('id, name, sort')
-      .eq('cafe_id', cafe.id)
-      .order('sort', { ascending: true }),
-    admin
-      .from('items')
-      .select(
-        'id, category_id, name, description, photo, is_best, is_special, sold_out, is_veg, has_jain, has_egg, has_nuts, has_milk, sort, variants(id, name, price, sort, active), addons(id, name, price, sort, active)'
-      )
-      .eq('cafe_id', cafe.id)
-      .is('deleted_at', null)
-      .order('sort', { ascending: true }),
-  ]);
+  const [{ data: cats, error: catsErr }, { data: rawItems, error: itemsErr }] =
+    await Promise.all([
+      admin
+        .from('categories')
+        .select('id, name, sort')
+        .eq('cafe_id', cafe.id)
+        .is('deleted_at', null)
+        .order('sort', { ascending: true }),
+      admin
+        .from('items')
+        .select(
+          'id, category_id, name, description, photo, is_best, is_special, sold_out, is_veg, has_jain, has_egg, has_nuts, has_milk, sort, variants(id, name, price, sort, active), addons(id, name, price, sort, active)'
+        )
+        .eq('cafe_id', cafe.id)
+        .is('deleted_at', null)
+        .order('sort', { ascending: true }),
+    ]);
+
+  if (catsErr) throw new AppError('UNKNOWN', 'Live menu unavailable', 503);
+  if (itemsErr) throw new AppError('UNKNOWN', 'Live menu unavailable', 503);
 
   const catNameById = new Map((cats ?? []).map((c) => [c.id, c.name]));
   const categories = (cats ?? []).map((c) => c.name);
@@ -241,10 +254,14 @@ async function loadLiveMenu(slug: CafeSlug): Promise<CafeMenuData> {
 }
 
 export async function getCafeMenu(slug: CafeSlug): Promise<CafeMenuData> {
-  const hasDb =
-    Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL) &&
-    Boolean(process.env.SUPABASE_SECRET_KEY);
+  const sb = getSupabaseConfigStatus();
 
+  if (sb.status === 'partial' || sb.status === 'invalid') {
+    logPartialSupabaseConfig();
+    throw new AppError('CONFIG_MISSING', 'Supabase configuration is incomplete', 503);
+  }
+
+  const hasDb = sb.status === 'ready';
   const cached = unstable_cache(
     async () => (hasDb ? loadLiveMenu(slug) : loadStaticMenu(slug)),
     [`cafe-menu-${slug}-${hasDb ? 'db' : 'json'}`],

@@ -8,9 +8,14 @@ import { CAFE_THEMES, CAFE_SLUGS } from '@/themes';
 export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
-  getEnv();
+  try {
+    getEnv();
+  } catch {
+    // Public home page renders static cafe cards even if site URL env is unset.
+  }
   const cookieStore = await cookies();
   const lang = normalizeLang(cookieStore.get(LANG_COOKIE)?.value);
+  const demoEnabled = process.env.DEMO_ENABLED === 'true';
 
   return (
     <main className="min-h-screen bg-[#14100e] px-4 py-10 text-[#fff7ee]">
@@ -32,6 +37,14 @@ export default async function HomePage() {
               {t(lang, 'See the menu')}
             </p>
           </div>
+          {demoEnabled ? (
+            <Link
+              href="/demo/cafes"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#ffc21a] px-4 text-sm font-semibold text-[#1a1009] transition-transform active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff5a1f]"
+            >
+              {t(lang, 'Try the demo')} →
+            </Link>
+          ) : null}
         </header>
 
         <div className="grid gap-6 md:grid-cols-2">

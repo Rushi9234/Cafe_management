@@ -1,12 +1,26 @@
 import { cookies } from 'next/headers';
+import { StaffAccessFallback } from '@/components/staff/StaffAccessFallback';
 import { StaffLoginForm } from '@/components/staff/StaffLoginForm';
 import { LANG_COOKIE, normalizeLang, t } from '@/lib/i18n';
+import {
+  isFullServerEnvConfigured,
+  logPartialSupabaseConfig,
+} from '@/server/env';
 
 export const dynamic = 'force-dynamic';
 
 export default async function StaffLoginPage() {
   const cookieStore = await cookies();
   const lang = normalizeLang(cookieStore.get(LANG_COOKIE)?.value);
+
+  if (!isFullServerEnvConfigured()) {
+    logPartialSupabaseConfig();
+    return (
+      <StaffAccessFallback
+        auth={{ configMissing: true, forbidden: false, lang }}
+      />
+    );
+  }
 
   const keys = [
     'Staff sign-in',
@@ -19,6 +33,7 @@ export default async function StaffLoginPage() {
     'Invalid email or password.',
     'If an account exists, a reset link has been sent.',
     'Too many attempts. Try again later.',
+    'Staff sign-in is not set up yet.',
   ];
 
   const labels: Record<string, string> = {};

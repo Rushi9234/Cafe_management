@@ -28,6 +28,7 @@ export type AppErrorCode =
   | 'NO_VARIANT'
   | 'CATEGORY_NOT_EMPTY'
   | 'CONFLICT'
+  | 'CONFIG_MISSING'
   | 'UNKNOWN';
 
 const KNOWN_CODES: ReadonlySet<string> = new Set<AppErrorCode>([
@@ -60,6 +61,7 @@ const KNOWN_CODES: ReadonlySet<string> = new Set<AppErrorCode>([
   'NO_VARIANT',
   'CATEGORY_NOT_EMPTY',
   'CONFLICT',
+  'CONFIG_MISSING',
 ]);
 
 export class AppError extends Error {
@@ -87,6 +89,10 @@ function defaultStatusFor(code: AppErrorCode): number {
       return 404;
     case 'RATE_LIMITED':
       return 429;
+    case 'CONFLICT':
+      return 409;
+    case 'CONFIG_MISSING':
+      return 503;
     case 'UNKNOWN':
       return 500;
     default:

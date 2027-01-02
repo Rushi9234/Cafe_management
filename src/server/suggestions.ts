@@ -10,6 +10,8 @@ import { requireStaff } from './auth';
 import { getSupabaseAdmin } from './db';
 import { shiftIstDate } from './reports';
 
+const SUGGESTIONS_PAGE_SIZE = 1000;
+
 function toIstParts(iso: string): {
   istDate: string;
   hourIst: number;
@@ -24,6 +26,19 @@ function toIstParts(iso: string): {
   return { istDate, hourIst, weekdayIst };
 }
 
+interface RawSuggestionOrderRow {
+  id: string;
+  order_date?: string | null;
+  created_at: string;
+  cooking_started_at: string | null;
+  ready_at: string | null;
+  order_items?: Array<{
+    item_id: string;
+    name: string;
+    qty: number;
+  }> | null;
+}
+
 export async function getOwnerSuggestions(
   cafeSlug: string
 ): Promise<SuggestionsResult> {
@@ -33,18 +48,42 @@ export async function getOwnerSuggestions(
   const today = todayIstDate();
   const recentFrom = shiftIstDate(today, -13);
   const priorFrom = shiftIstDate(today, -27);
-  const priorFromIso = `${priorFrom}T00:00:00+05:30`;
 
-  const [ordersRes, itemsRes, cxlRes] = await Promise.all([
-    admin
-      .from('orders')
-      .select(
-        'id, created_at, cooking_at, ready_at, cancelled_at, order_items(item_id, item_name, qty)'
-      )
-      .eq('cafe_id', staff.cafeId)
-      .is('cancelled_at', null)
-      .gte('created_at', priorFromIso)
-      .limit(2000),
+  const fetchAllOrders = async (): Promise<RawSuggestionOrderRow[]> => {
+    const collected: RawSuggestionOrderRow[] = [];
+    const seenIds = new Set<string>();
+
+    for (let offset = 0; ; ) {
+      const { data, error } = await admin
+        .from('orders')
+        .select(
+          'id, order_date, created_at, cooking_started_at, ready_at, order_items(item_id, name, qty)'
+        )
+        .eq('cafe_id', staff.cafeId)
+        .neq('status', 'cancelled')
+        .gte('order_date', priorFrom)
+        .lte('order_date', today)
+        .order('order_date', { ascending: true })
+        .order('id', { ascending: true })
+        .range(offset, offset + SUGGESTIONS_PAGE_SIZE - 1);
+
+      if (error) throw mapDbError(error);
+      const page = (data as unknown as RawSuggestionOrderRow[]) ?? [];
+      if (page.length === 0) break;
+      for (const row of page) {
+        if (!seenIds.has(row.id)) {
+          seenIds.add(row.id);
+          collected.push(row);
+        }
+      }
+      offset += page.length;
+    }
+
+    return collected;
+  };
+
+  const [ordersData, itemsRes, cxlRes] = await Promise.all([
+    fetchAllOrders(),
     admin
       .from('items')
       .select('id, name, sold_out')
@@ -58,32 +97,28 @@ export async function getOwnerSuggestions(
     }),
   ]);
 
-  if (ordersRes.error) throw mapDbError(ordersRes.error);
   if (itemsRes.error) throw mapDbError(itemsRes.error);
   if (cxlRes.error) throw mapDbError(cxlRes.error);
 
   const recentOrders: SuggestionOrderRow[] = [];
   const priorItemCounts: Record<string, { name: string; qty: number }> = {};
 
-  for (const row of ordersRes.data ?? []) {
-    const { istDate, hourIst, weekdayIst } = toIstParts(row.created_at);
-    const lineItems = (
-      (row.order_items as unknown as Array<{
-        item_id: string;
-        item_name: string;
-        qty: number;
-      }>) ?? []
-    ).map((li) => ({
+  for (const row of ordersData) {
+    const istParts = toIstParts(row.created_at);
+    const istDate = row.order_date || istParts.istDate;
+    const { hourIst, weekdayIst } = istParts;
+    const lineItems = (row.order_items ?? []).map((li) => ({
       itemId: li.item_id,
-      name: li.item_name,
+      name: li.name,
       qty: Number(li.qty),
     }));
 
     if (istDate >= recentFrom) {
       let cookMinutes: number | null = null;
-      if (row.cooking_at && row.ready_at) {
+      if (row.cooking_started_at && row.ready_at) {
         const mins =
-          (Date.parse(row.ready_at) - Date.parse(row.cooking_at)) / 60_000;
+          (Date.parse(row.ready_at) - Date.parse(row.cooking_started_at)) /
+          60_000;
         if (Number.isFinite(mins) && mins >= 0) cookMinutes = mins;
       }
       recentOrders.push({

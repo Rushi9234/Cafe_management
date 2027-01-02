@@ -2,6 +2,7 @@ import { t } from '@/lib/i18n';
 import { getFreshStaffMenu } from '@/server/staff-menu';
 import { requireStaffPage } from '@/server/staff-page';
 import { MenuEditor } from '@/components/staff/MenuEditor';
+import { StaffAccessFallback } from '@/components/staff/StaffAccessFallback';
 import { StaffShell } from '@/components/staff/StaffShell';
 
 export const dynamic = 'force-dynamic';
@@ -14,11 +15,7 @@ export default async function StaffMenuPage({
   const { cafe } = await params;
   const auth = await requireStaffPage(cafe, 'manager');
   if (!auth.ok) {
-    return (
-      <main className="p-6 text-[#fff7ee]">
-        <p>{t(auth.lang, 'Your role cannot open this.')}</p>
-      </main>
-    );
+    return <StaffAccessFallback auth={auth} />;
   }
 
   const menu = await getFreshStaffMenu(cafe);
@@ -61,6 +58,7 @@ export default async function StaffMenuPage({
     'Search',
     'All',
     'This dish was changed by someone else. Reload and try again.',
+    'Move or delete items in this category first.',
     'Confirm delete?',
   ];
   const labels: Record<string, string> = {};

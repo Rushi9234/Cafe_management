@@ -44,6 +44,9 @@ export async function signInAction(
   try {
     await assertRateOk(hashNetworkKey('staff_login', ip), 5, 15 * 60);
   } catch (err) {
+    if (err instanceof AppError && err.code === 'CONFIG_MISSING') {
+      return { status: 'error', messageKey: 'Staff sign-in is not set up yet.' };
+    }
     if (err instanceof AppError && err.code === 'RATE_LIMITED') {
       return { status: 'error', messageKey: 'Too many attempts. Try again later.' };
     }
@@ -58,7 +61,15 @@ export async function signInAction(
     return { status: 'error', messageKey: 'Invalid email or password.' };
   }
 
-  const supabase = await getSupabaseServerAuth();
+  let supabase: Awaited<ReturnType<typeof getSupabaseServerAuth>>;
+  try {
+    supabase = await getSupabaseServerAuth();
+  } catch (err) {
+    if (err instanceof AppError && err.code === 'CONFIG_MISSING') {
+      return { status: 'error', messageKey: 'Staff sign-in is not set up yet.' };
+    }
+    throw err;
+  }
   const { error } = await supabase.auth.signInWithPassword({
     email: parsed.data.email,
     password: parsed.data.password,
@@ -101,7 +112,15 @@ export async function verifyMfaAction(
     };
   }
 
-  const supabase = await getSupabaseServerAuth();
+  let supabase: Awaited<ReturnType<typeof getSupabaseServerAuth>>;
+  try {
+    supabase = await getSupabaseServerAuth();
+  } catch (err) {
+    if (err instanceof AppError && err.code === 'CONFIG_MISSING') {
+      return { status: 'error', messageKey: 'Staff sign-in is not set up yet.' };
+    }
+    throw err;
+  }
   const { data: challenge, error: chErr } = await supabase.auth.mfa.challenge({
     factorId: parsed.data.factorId,
   });
@@ -141,6 +160,9 @@ export async function requestResetAction(
   try {
     await assertRateOk(hashNetworkKey('staff_reset', ip), 5, 15 * 60);
   } catch (err) {
+    if (err instanceof AppError && err.code === 'CONFIG_MISSING') {
+      return { status: 'error', messageKey: 'Staff sign-in is not set up yet.' };
+    }
     if (err instanceof AppError && err.code === 'RATE_LIMITED') {
       return { status: 'error', messageKey: 'Too many attempts. Try again later.' };
     }
@@ -151,11 +173,18 @@ export async function requestResetAction(
     email: formData.get('email'),
   });
   if (parsed.success) {
-    const env = getFullEnv();
-    const supabase = await getSupabaseServerAuth();
-    await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-      redirectTo: `${env.NEXT_PUBLIC_SITE_URL}/staff/login`,
-    });
+    try {
+      const env = getFullEnv();
+      const supabase = await getSupabaseServerAuth();
+      await supabase.auth.resetPasswordForEmail(parsed.data.email, {
+        redirectTo: `${env.NEXT_PUBLIC_SITE_URL}/staff/login`,
+      });
+    } catch (err) {
+      if (err instanceof AppError && err.code === 'CONFIG_MISSING') {
+        return { status: 'error', messageKey: 'Staff sign-in is not set up yet.' };
+      }
+      throw err;
+    }
   }
 
   // Always return generic confirmation so email existence is never leaked.
@@ -166,7 +195,13 @@ export async function requestResetAction(
 }
 
 export async function signOutAction() {
-  const supabase = await getSupabaseServerAuth();
-  await supabase.auth.signOut();
+  try {
+    const supabase = await getSupabaseServerAuth();
+    await supabase.auth.signOut();
+  } catch (err) {
+    if (!(err instanceof AppError && err.code === 'CONFIG_MISSING')) {
+      throw err;
+    }
+  }
   redirect('/staff/login');
 }

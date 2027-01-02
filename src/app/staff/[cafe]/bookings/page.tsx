@@ -2,6 +2,7 @@ import { t } from '@/lib/i18n';
 import { getCafeBookings } from '@/server/staff-ops';
 import { requireStaffPage } from '@/server/staff-page';
 import { BookingsManager } from '@/components/staff/BookingsManager';
+import { StaffAccessFallback } from '@/components/staff/StaffAccessFallback';
 import { StaffShell } from '@/components/staff/StaffShell';
 
 export const dynamic = 'force-dynamic';
@@ -14,11 +15,7 @@ export default async function StaffBookingsPage({
   const { cafe } = await params;
   const auth = await requireStaffPage(cafe, 'manager');
   if (!auth.ok) {
-    return (
-      <main className="p-6 text-[#fff7ee]">
-        <p>{t(auth.lang, 'Your role cannot open this.')}</p>
-      </main>
-    );
+    return <StaffAccessFallback auth={auth} />;
   }
 
   const bookings = await getCafeBookings(cafe);

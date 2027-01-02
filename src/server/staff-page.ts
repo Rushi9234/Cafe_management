@@ -7,7 +7,7 @@ import { requireStaff, type StaffContext, type StaffRole } from './auth';
 
 export type StaffPageAuthResult =
   | { ok: true; staff: StaffContext; lang: Lang }
-  | { ok: false; forbidden: true; lang: Lang };
+  | { ok: false; forbidden: boolean; configMissing: boolean; lang: Lang };
 
 export async function requireStaffPage(
   cafeSlug: string,
@@ -21,6 +21,9 @@ export async function requireStaffPage(
     return { ok: true, staff, lang };
   } catch (err) {
     if (err instanceof AppError) {
+      if (err.code === 'CONFIG_MISSING') {
+        return { ok: false, forbidden: false, configMissing: true, lang };
+      }
       if (err.code === 'UNAUTHORIZED') {
         redirect('/staff/login');
       }
@@ -28,7 +31,7 @@ export async function requireStaffPage(
         notFound();
       }
       if (err.code === 'NOT_ALLOWED') {
-        return { ok: false, forbidden: true, lang };
+        return { ok: false, forbidden: true, configMissing: false, lang };
       }
     }
     throw err;

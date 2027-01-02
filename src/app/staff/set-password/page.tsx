@@ -1,16 +1,30 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { SetPasswordForm } from '@/components/staff/SetPasswordForm';
+import { StaffAccessFallback } from '@/components/staff/StaffAccessFallback';
 import { LANG_COOKIE, normalizeLang, t } from '@/lib/i18n';
 import { getSupabaseServerAuth } from '@/server/db';
+import {
+  isFullServerEnvConfigured,
+  logPartialSupabaseConfig,
+} from '@/server/env';
 
 export const dynamic = 'force-dynamic';
 
 export default async function StaffSetPasswordPage() {
-  const [supabase, cookieStore] = await Promise.all([
-    getSupabaseServerAuth(),
-    cookies(),
-  ]);
+  const cookieStore = await cookies();
+  const lang = normalizeLang(cookieStore.get(LANG_COOKIE)?.value);
+
+  if (!isFullServerEnvConfigured()) {
+    logPartialSupabaseConfig();
+    return (
+      <StaffAccessFallback
+        auth={{ configMissing: true, forbidden: false, lang }}
+      />
+    );
+  }
+
+  const supabase = await getSupabaseServerAuth();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -19,7 +33,6 @@ export default async function StaffSetPasswordPage() {
     redirect('/staff/login');
   }
 
-  const lang = normalizeLang(cookieStore.get(LANG_COOKIE)?.value);
   const keys = [
     'Set password',
     'Password',

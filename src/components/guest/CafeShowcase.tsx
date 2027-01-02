@@ -5,11 +5,15 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState, type MouseEvent } from 'react';
 import { createBookingAction, placeOrderAction } from '@/app/[cafe]/actions';
 import { DripDivider } from '@/components/motion/DripDivider';
-import { FloatingToppings } from '@/components/motion/FloatingToppings';
+import {
+  FloatingScrollFoods,
+  FloatingToppings,
+} from '@/components/motion/FloatingToppings';
 import { FlyToCart, type FlyRequest } from '@/components/motion/FlyToCart';
 import { Marquee } from '@/components/motion/Marquee';
 import { SpinningDisc } from '@/components/motion/SpinningDisc';
 import { Splash } from '@/components/motion/Splash';
+import { useScrollReveal } from '@/components/motion/useScrollReveal';
 import { BottomBar } from '@/components/ui/BottomBar';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -17,7 +21,12 @@ import { Segmented } from '@/components/ui/Segmented';
 import { Sheet } from '@/components/ui/Sheet';
 import { Stepper } from '@/components/ui/Stepper';
 import { Toast } from '@/components/ui/Toast';
+import Link from 'next/link';
 import { TopBar } from '@/components/ui/TopBar';
+import {
+  saveGuestOrderRecord,
+  saveGuestTableContext,
+} from '@/lib/guest-storage';
 import { makeCartLineKey, reconcileCart, type CartLine } from '@/lib/cart';
 import type { Lang } from '@/lib/i18n';
 import { formatPaise } from '@/lib/money';
@@ -31,9 +40,53 @@ export interface CafeShowcaseProps {
   initialTable: number | null;
   initialTableSig: string | null;
   labels: Record<string, string>;
+  demoMode?: boolean;
+  demoAdminHref?: string;
+  onDemoPlaceOrder?: (payload: {
+    mode: 'dine_in' | 'pickup' | 'delivery';
+    pay: 'counter' | 'upi';
+    tableNo: string | null;
+    guestName: string;
+    guestPhone: string;
+    address: string | null;
+    note: string | null;
+    totalPaise: number;
+    items: Array<{
+      itemId: string;
+      itemName: string;
+      variantName: string;
+      qty: number;
+      unitPaise: number;
+      lineTotalPaise: number;
+      addons: string[];
+    }>;
+  }) => { token: number; code: string };
+  onDemoBookTable?: (payload: {
+    guestName: string;
+    guestPhone: string;
+    partySize: number;
+    bookingTime: string;
+  }) => void;
 }
 
 type FilterMode = 'all' | 'best' | 'special' | 'under100' | 'fav';
+
+function safeRandomUuid(): string {
+  if (typeof crypto !== 'undefined') {
+    if (typeof crypto.randomUUID === 'function') {
+      return crypto.randomUUID();
+    }
+    if (typeof crypto.getRandomValues === 'function') {
+      const bytes = new Uint8Array(16);
+      crypto.getRandomValues(bytes);
+      bytes[6] = (bytes[6] & 0x0f) | 0x40;
+      bytes[8] = (bytes[8] & 0x3f) | 0x80;
+      const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+      return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+    }
+  }
+  return '00000000-0000-4000-8000-000000000000';
+}
 
 export function CafeShowcase({
   theme,
@@ -42,6 +95,10 @@ export function CafeShowcase({
   initialTable,
   initialTableSig,
   labels,
+  demoMode = false,
+  demoAdminHref,
+  onDemoPlaceOrder,
+  onDemoBookTable,
 }: CafeShowcaseProps) {
   const router = useRouter();
   const hasSignedTable = initialTable !== null && initialTableSig !== null;
@@ -64,9 +121,7 @@ export function CafeShowcase({
   const [bookingOpen, setBookingOpen] = useState(false);
 
   // Order form state
-  const [idemKey, setIdemKey] = useState<string>(() =>
-    typeof crypto !== 'undefined' ? crypto.randomUUID() : '00000000-0000-4000-8000-000000000000'
-  );
+  const [idemKey, setIdemKey] = useState<string>(() => safeRandomUuid());
   const [mode, setMode] = useState<'dine_in' | 'pickup' | 'delivery'>(
     hasSignedTable ? 'dine_in' : 'pickup'
   );
@@ -115,6 +170,15 @@ export function CafeShowcase({
       // Ignore
     }
   }, [cart, hydrated, cartStorageKey]);
+
+  useEffect(() => {
+    if (initialTable && initialTableSig) {
+      saveGuestTableContext(theme.slug, {
+        tableNo: initialTable,
+        sig: initialTableSig,
+      });
+    }
+  }, [theme.slug, initialTable, initialTableSig]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -168,6 +232,8 @@ export function CafeShowcase({
       }))
       .filter((g) => g.items.length > 0);
   }, [menu.categories, filteredItems]);
+
+  useScrollReveal(`${filter}-${search}-${groupedCategories.length}`);
 
   const cssVars = {
     '--bg': theme.colors.bg,
@@ -282,6 +348,44 @@ export function CafeShowcase({
       return;
     }
 
+    if (demoMode && onDemoPlaceOrder) {
+      if (mode !== 'dine_in' && !guestName.trim()) {
+        setOrderError(labels['Enter your name.']);
+        return;
+      }
+      if (mode === 'delivery' && !address.trim()) {
+        setOrderError(labels['Enter the address.']);
+        return;
+      }
+      const placed = onDemoPlaceOrder({
+        mode,
+        pay,
+        tableNo: mode === 'dine_in' && tableNo ? String(tableNo) : null,
+        guestName: guestName.trim() || `Table ${tableNo ?? 1}`,
+        guestPhone: guestPhone.trim() || '9999999999',
+        address: mode === 'delivery' ? address.trim() : null,
+        note: note.trim() || null,
+        totalPaise: grandTotalPaise,
+        items: reconciled.lines.map((line) => ({
+          itemId: line.itemId,
+          itemName: line.displayName,
+          variantName: line.displayOptions || 'Regular',
+          qty: line.qty,
+          unitPaise: line.currentUnitPaise,
+          lineTotalPaise: line.currentUnitPaise * line.qty,
+          addons: [],
+        })),
+      });
+      setCart([]);
+      setIdemKey(safeRandomUuid());
+      setCartOpen(false);
+      setToastMsg(
+        `${labels['Order sent'] ?? 'Order sent'} #${placed.token} · ${labels['Order code'] ?? 'Code'}: ${placed.code}`
+      );
+      window.setTimeout(() => setToastMsg(null), 4500);
+      return;
+    }
+
     setPlacing(true);
     const res = await placeOrderAction({
       cafeSlug: theme.slug,
@@ -321,8 +425,16 @@ export function CafeShowcase({
       return;
     }
 
+    saveGuestOrderRecord(theme.slug, {
+      trackKey: res.trackKey,
+      token: res.token,
+      totalPaise: res.totalPaise,
+      mode,
+      tableNo: mode === 'dine_in' ? tableNo : null,
+      createdAt: new Date().toISOString(),
+    });
     setCart([]);
-    setIdemKey(crypto.randomUUID());
+    setIdemKey(safeRandomUuid());
     setCartOpen(false);
     router.push(`/${theme.slug}/order/${res.trackKey}`);
   };
@@ -330,6 +442,20 @@ export function CafeShowcase({
   const handleBookTable = async () => {
     setBookMsg(null);
     if (!bookDate || !bookTime) return;
+    if (demoMode && onDemoBookTable) {
+      if (!bookName.trim()) {
+        setBookMsg(labels['Enter your name.']);
+        return;
+      }
+      onDemoBookTable({
+        guestName: bookName.trim(),
+        guestPhone: bookPhone.trim() || '9999999999',
+        partySize: bookGuests,
+        bookingTime: bookTime,
+      });
+      setBookMsg(labels['Table request sent']);
+      return;
+    }
     const at = new Date(`${bookDate}T${bookTime}:00+05:30`).toISOString();
     const res = await createBookingAction({
       cafeSlug: theme.slug,
@@ -367,10 +493,11 @@ export function CafeShowcase({
     <div
       data-cafe={theme.slug}
       style={cssVars}
-      className="min-h-screen bg-[var(--bg)] pb-32 text-[var(--ink)] md:pb-12"
+      className="relative min-h-screen bg-[var(--bg)] pb-32 text-[var(--ink)] md:pb-12"
     >
       <Splash theme={theme} skipLabel={labels.Skip} />
       <FlyToCart request={flyReq} onComplete={() => setFlyReq(null)} />
+      <FloatingScrollFoods slug={theme.slug} />
 
       <TopBar
         theme={theme}
@@ -386,6 +513,22 @@ export function CafeShowcase({
         cartCount={totalQty}
       />
 
+      {demoMode && demoAdminHref ? (
+        <div className="border-b border-[var(--line)] bg-[var(--soft2)] px-4 py-1.5 text-xs text-[var(--ink)]">
+          <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-2">
+            <span className="font-semibold">
+              {labels['Demo mode — changes stay in this browser'] ?? 'Demo mode — changes stay in this browser'}
+            </span>
+            <Link
+              href={demoAdminHref}
+              className="inline-flex min-h-[36px] items-center rounded-lg bg-[var(--acc)] px-3 text-xs font-bold text-[var(--onacc)]"
+            >
+              {labels['Demo Admin'] ?? 'Demo Admin'} →
+            </Link>
+          </div>
+        </div>
+      ) : null}
+
       {!menu.takingOrders ? (
         <div className="border-b border-[var(--line)] bg-[var(--soft2)] px-4 py-2 text-center text-sm font-medium">
           {labels['Not taking orders now. You can still see the menu.']}
@@ -400,7 +543,7 @@ export function CafeShowcase({
         <FloatingToppings slug={theme.slug} />
 
         <div className="relative z-10 mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-6 px-4 pb-11 pt-6 md:min-h-[520px] md:grid-cols-[1.05fr_1fr] md:py-8">
-          <div className="space-y-4">
+          <div className="hero-enter space-y-4">
             <h1
               className="leading-[0.92] tracking-tight"
               style={{
@@ -482,7 +625,7 @@ export function CafeShowcase({
                   type="button"
                   disabled={item.soldOut}
                   onClick={() => openItem(item)}
-                  className="relative w-[236px] flex-none snap-center overflow-hidden rounded-[18px] bg-[var(--card)] text-left text-white transition-transform active:scale-[0.97] disabled:opacity-60"
+                  className="dish-card-interactive group relative w-[236px] flex-none snap-center overflow-hidden rounded-[18px] bg-[var(--card)] text-left text-white active:scale-[0.97] disabled:opacity-60"
                 >
                   <Image
                     src={item.photo}
@@ -490,7 +633,7 @@ export function CafeShowcase({
                     width={236}
                     height={300}
                     sizes="236px"
-                    className="h-[300px] w-[236px] object-cover"
+                    className="h-[300px] w-[236px] object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                   <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent px-3.5 pb-3.5 pt-14">
                     <span className="block text-[22px] leading-tight" style={{ fontFamily: theme.displayFontVar }}>
@@ -507,7 +650,7 @@ export function CafeShowcase({
         </section>
 
         {/* Search & filters */}
-        <section id="menu-preview" className="sticky top-[56px] z-20 space-y-2 bg-[var(--bg)] py-2">
+        <section id="menu-preview" className="sticky top-[56px] z-20 scroll-mt-20 space-y-2 bg-[var(--bg)] py-2">
           <input
             type="search"
             value={search}
@@ -564,24 +707,26 @@ export function CafeShowcase({
                 {group.name}
               </h2>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {group.items.map((item) => {
+                {group.items.map((item, idx) => {
                   const minPrice = Math.min(...item.variants.map((v) => v.pricePaise));
                   const isFav = favs.includes(item.id);
                   return (
                     <Card
                       key={item.id}
-                      className={`reveal-card relative grid grid-cols-[120px_1fr] gap-3 overflow-hidden p-0 md:grid-cols-1 ${
+                      data-reveal
+                      style={{ transitionDelay: `${Math.min(idx * 45, 225)}ms` }}
+                      className={`dish-card-interactive group relative grid grid-cols-[120px_1fr] gap-3 overflow-hidden p-0 md:grid-cols-1 ${
                         item.soldOut ? 'opacity-65' : ''
                       }`}
                     >
-                      <div className="relative h-full min-h-[140px] bg-[var(--soft2)] md:h-[200px]">
+                      <div className="relative h-full min-h-[140px] overflow-hidden bg-[var(--soft2)] md:h-[200px]">
                         <Image
                           src={item.photo}
                           alt={item.name}
                           width={400}
                           height={280}
                           sizes="(min-width: 1024px) 360px, (min-width: 768px) 50vw, 120px"
-                          className={`h-full w-full object-cover ${item.soldOut ? 'grayscale' : ''}`}
+                          className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 ${item.soldOut ? 'grayscale' : ''}`}
                         />
                         {item.isBest ? (
                           <span className="absolute left-2 top-2 rounded-md bg-[var(--acc)] px-2 py-0.5 text-xs font-semibold text-[var(--onacc)]">
@@ -949,6 +1094,13 @@ export function CafeShowcase({
                 ? labels['Place order']
                 : labels['The cafe is not taking orders right now.']}
             </Button>
+            <Link
+              href={`/${theme.slug}/cart`}
+              onClick={() => setCartOpen(false)}
+              className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--soft2)] px-4 text-sm font-semibold text-[var(--ink)]"
+            >
+              {labels['Open cart page']} →
+            </Link>
           </div>
         )}
       </Sheet>

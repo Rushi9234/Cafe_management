@@ -44,6 +44,7 @@ export interface StaffMenuItem {
   hasEgg: boolean | null;
   hasNuts: boolean | null;
   hasMilk: boolean | null;
+  updatedAt?: string;
   versionHash: string;
   variants: StaffMenuVariant[];
   addons: StaffMenuAddon[];
@@ -78,11 +79,12 @@ export async function getFreshStaffMenu(cafeSlug: string): Promise<{
         .from('categories')
         .select('id, name, sort')
         .eq('cafe_id', staff.cafeId)
+        .is('deleted_at', null)
         .order('sort', { ascending: true }),
       admin
         .from('items')
         .select(
-          'id, category_id, name, description, photo, is_best, is_special, sold_out, deleted_at, sort, is_veg, has_jain, has_egg, has_nuts, has_milk, variants(id, name, price, sort, active), addons(id, name, price, sort, active)'
+          'id, category_id, name, description, photo, is_best, is_special, sold_out, deleted_at, sort, updated_at, is_veg, has_jain, has_egg, has_nuts, has_milk, variants(id, name, price, sort, active), addons(id, name, price, sort, active)'
         )
         .eq('cafe_id', staff.cafeId)
         .order('sort', { ascending: true }),
@@ -109,6 +111,7 @@ export async function getFreshStaffMenu(cafeSlug: string): Promise<{
     hasEgg: it.has_egg ?? null,
     hasNuts: it.has_nuts ?? null,
     hasMilk: it.has_milk ?? null,
+    updatedAt: it.updated_at ?? undefined,
     versionHash: computeItemVersion(it),
     variants: ((it.variants as unknown as Array<{
       id: string;
@@ -154,6 +157,7 @@ export async function saveDishWithConflictCheck(
   cafeSlug: string,
   input: {
     id?: string;
+    expectedUpdatedAt?: string;
     expectedVersionHash?: string;
     categoryId: string;
     name: string;
@@ -173,7 +177,11 @@ export async function saveDishWithConflictCheck(
   const staff = await requireStaff(cafeSlug, 'manager');
   const admin = getSupabaseAdmin();
 
-  if (input.id && input.expectedVersionHash !== undefined) {
+  if (
+    input.id &&
+    input.expectedUpdatedAt === undefined &&
+    input.expectedVersionHash !== undefined
+  ) {
     const { data: current } = await admin
       .from('items')
       .select(
@@ -206,11 +214,27 @@ export async function saveDishWithConflictCheck(
     p_has_milk: input.hasMilk,
     p_variant_name: input.variantName ?? 'Regular',
     p_price: input.pricePaise ?? null,
+    p_expected_updated_at: input.expectedUpdatedAt ?? null,
   });
 
   if (error || !itemId) throw mapDbError(error);
   revalidateTag(`menu:${cafeSlug}`, 'max');
   return String(itemId);
+}
+
+export async function getItemUpdatedAt(
+  cafeSlug: string,
+  itemId: string
+): Promise<string | undefined> {
+  const staff = await requireStaff(cafeSlug, 'manager');
+  const admin = getSupabaseAdmin();
+  const { data } = await admin
+    .from('items')
+    .select('updated_at')
+    .eq('id', itemId)
+    .eq('cafe_id', staff.cafeId)
+    .maybeSingle();
+  return data?.updated_at ?? undefined;
 }
 
 export async function saveCategory(
@@ -222,12 +246,27 @@ export async function saveCategory(
   const admin = getSupabaseAdmin();
 
   if (input.id) {
-    const { error } = await admin
+    const { data, error } = await admin
       .from('categories')
       .update({ name, sort: input.sort ?? 0 })
       .eq('id', input.id)
-      .eq('cafe_id', staff.cafeId);
-    if (error) throw mapDbError(error);
+      .eq('cafe_id', staff.cafeId)
+      .is('deleted_at', null)
+      .select('id')
+      .maybeSingle();
+    if (error) {
+      if ((error as { code?: string }).code === '23505') {
+        throw new AppError('CONFLICT', 'CATEGORY_EXISTS', 409);
+      }
+      throw mapDbError(error);
+    }
+    if (!data) throw new AppError('NOT_FOUND', undefined, 404);
+    await admin.from('audit_log').insert({
+      cafe_id: staff.cafeId,
+      user_id: staff.userId,
+      action: 'category_update',
+      details: { category_id: input.id, name },
+    });
     revalidateTag(`menu:${cafeSlug}`, 'max');
     return input.id;
   }
@@ -237,7 +276,19 @@ export async function saveCategory(
     .insert({ cafe_id: staff.cafeId, name, sort: input.sort ?? 0 })
     .select('id')
     .single();
-  if (error || !data) throw mapDbError(error);
+  if (error) {
+    if ((error as { code?: string }).code === '23505') {
+      throw new AppError('CONFLICT', 'CATEGORY_EXISTS', 409);
+    }
+    throw mapDbError(error);
+  }
+  if (!data) throw new AppError('UNKNOWN', undefined, 500);
+  await admin.from('audit_log').insert({
+    cafe_id: staff.cafeId,
+    user_id: staff.userId,
+    action: 'category_create',
+    details: { category_id: data.id, name },
+  });
   revalidateTag(`menu:${cafeSlug}`, 'max');
   return data.id;
 }
@@ -308,32 +359,19 @@ export async function deleteVariant(
   variantId: string
 ): Promise<void> {
   const staff = await requireStaff(cafeSlug, 'manager');
+  if (
+    !z.string().uuid().safeParse(itemId).success ||
+    !z.string().uuid().safeParse(variantId).success
+  ) {
+    throw new AppError('BAD_INPUT', undefined, 400);
+  }
   const admin = getSupabaseAdmin();
-
-  const { data: item } = await admin
-    .from('items')
-    .select('cafe_id')
-    .eq('id', itemId)
-    .maybeSingle();
-  if (!item || item.cafe_id !== staff.cafeId) {
-    throw new AppError('NOT_FOUND', undefined, 404);
-  }
-
-  const { count } = await admin
-    .from('variants')
-    .select('id', { count: 'exact', head: true })
-    .eq('item_id', itemId)
-    .eq('active', true);
-
-  if ((count ?? 0) <= 1) {
-    throw new AppError('NO_VARIANT', undefined, 400);
-  }
-
-  const { error } = await admin
-    .from('variants')
-    .update({ active: false })
-    .eq('id', variantId)
-    .eq('item_id', itemId);
+  const { error } = await admin.rpc('delete_variant', {
+    p_user: staff.userId,
+    p_cafe: staff.cafeId,
+    p_item: itemId,
+    p_variant: variantId,
+  });
   if (error) throw mapDbError(error);
   revalidateTag(`menu:${cafeSlug}`, 'max');
 }

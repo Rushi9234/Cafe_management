@@ -56,6 +56,7 @@ import {
   deleteVariant,
   saveDishWithConflictCheck,
 } from '@/server/staff-menu';
+import { softDeleteMenuItem } from '@/server/staff-ops';
 
 describe('staff-menu Part B', () => {
   beforeEach(() => {
@@ -151,13 +152,53 @@ describe('staff-menu Part B', () => {
     expect(revalidateTagMock).toHaveBeenCalledWith('menu:kailas', 'max');
   });
 
-  it('prevents deleting the last active variant on a dish', async () => {
-    maybeSingleMock.mockResolvedValue({ data: { cafe_id: 'cafe-1' } });
-    countSelectMock.mockResolvedValue({ count: 1 });
+  it('prevents deleting the last active variant on a dish via atomic RPC', async () => {
+    rpcMock.mockResolvedValue({ error: { message: 'NO_VARIANT' } });
 
     await expect(
-      deleteVariant('kailas', 'item-1', 'var-1')
+      deleteVariant(
+        'kailas',
+        '11111111-1111-4111-8111-111111111111',
+        '22222222-2222-4222-8222-222222222222'
+      )
     ).rejects.toMatchObject({ code: 'NO_VARIANT', status: 400 });
+
+    expect(rpcMock).toHaveBeenCalledWith('delete_variant', {
+      p_user: 'user-1',
+      p_cafe: 'cafe-1',
+      p_item: '11111111-1111-4111-8111-111111111111',
+      p_variant: '22222222-2222-4222-8222-222222222222',
+    });
+  });
+
+  it('passes p_expected_updated_at directly to save_menu_item and propagates DB CONFLICT (409)', async () => {
+    rpcMock.mockResolvedValue({ data: null, error: { message: 'CONFLICT' } });
+
+    await expect(
+      saveDishWithConflictCheck('kailas', {
+        id: 'item-1',
+        expectedUpdatedAt: '2026-12-30T10:00:00.000Z',
+        categoryId: 'cat-1',
+        name: 'Masala Chai',
+        description: 'Updated',
+        photo: '',
+        isBest: true,
+        isSpecial: false,
+        isVeg: true,
+        hasJain: null,
+        hasEgg: false,
+        hasNuts: null,
+        hasMilk: true,
+      })
+    ).rejects.toMatchObject({ code: 'CONFLICT', status: 409 });
+
+    expect(maybeSingleMock).not.toHaveBeenCalled();
+    expect(rpcMock).toHaveBeenCalledWith(
+      'save_menu_item',
+      expect.objectContaining({
+        p_expected_updated_at: '2026-12-30T10:00:00.000Z',
+      })
+    );
   });
 
   it('propagates error when deleting a non-empty category', async () => {
@@ -166,5 +207,34 @@ describe('staff-menu Part B', () => {
     });
 
     await expect(deleteCategory('kailas', 'cat-1')).rejects.toThrow();
+  });
+
+  it('returns restored category and fresh updatedAt when restoring a soft-deleted dish', async () => {
+    rpcMock.mockResolvedValue({ data: 'cat-restored', error: null });
+    maybeSingleMock.mockResolvedValue({
+      data: {
+        category_id: 'cat-restored',
+        updated_at: '2026-12-31T00:10:00.000Z',
+        categories: { id: 'cat-restored', name: 'Snacks', sort: 2 },
+      },
+      error: null,
+    });
+
+    const restored = await softDeleteMenuItem(
+      'kailas',
+      '11111111-1111-4111-8111-111111111111',
+      true
+    );
+
+    expect(rpcMock).toHaveBeenCalledWith('restore_menu_item', {
+      p_user: 'user-1',
+      p_cafe: 'cafe-1',
+      p_item: '11111111-1111-4111-8111-111111111111',
+    });
+    expect(restored).toEqual({
+      category: { id: 'cat-restored', name: 'Snacks', sort: 2 },
+      updatedAt: '2026-12-31T00:10:00.000Z',
+    });
+    expect(revalidateTagMock).toHaveBeenCalledWith('menu:kailas', 'max');
   });
 });

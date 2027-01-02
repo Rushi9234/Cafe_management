@@ -14,6 +14,10 @@ describe('errors, roles, and full env validation', () => {
       code: 'NOT_ALLOWED',
       status: 403,
     });
+    expect(mapDbError({ message: 'CONFLICT' })).toMatchObject({
+      code: 'CONFLICT',
+      status: 409,
+    });
     expect(mapDbError(new Error('weird crash'))).toBeInstanceOf(AppError);
     expect(mapDbError(new Error('weird crash')).code).toBe('UNKNOWN');
   });

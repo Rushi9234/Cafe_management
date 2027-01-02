@@ -2,6 +2,7 @@
 
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
+import { AppError } from '@/lib/errors';
 import { getStaffCafesForCurrentUser } from '@/server/auth';
 import { getSupabaseServerAuth } from '@/server/db';
 
@@ -40,7 +41,15 @@ export async function setPasswordAction(
     };
   }
 
-  const supabase = await getSupabaseServerAuth();
+  let supabase: Awaited<ReturnType<typeof getSupabaseServerAuth>>;
+  try {
+    supabase = await getSupabaseServerAuth();
+  } catch (err) {
+    if (err instanceof AppError && err.code === 'CONFIG_MISSING') {
+      return { status: 'error', messageKey: 'Staff sign-in is not set up yet.' };
+    }
+    throw err;
+  }
   const {
     data: { user },
   } = await supabase.auth.getUser();

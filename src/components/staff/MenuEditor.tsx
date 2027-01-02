@@ -31,12 +31,19 @@ export interface MenuEditorAdapter {
   saveDish: (
     cafeSlug: string,
     payload: Parameters<typeof saveDishAction>[1]
-  ) => Promise<{ ok: boolean; data?: string; code?: string }>;
+  ) => Promise<{ ok: boolean; data?: string; code?: string; updatedAt?: string }>;
   softDeleteDish: (
     cafeSlug: string,
     itemId: string,
     restore?: boolean
-  ) => Promise<{ ok: boolean; code?: string }>;
+  ) => Promise<{
+    ok: boolean;
+    code?: string;
+    restored?: {
+      category: { id: string; name: string; sort: number };
+      updatedAt: string;
+    };
+  }>;
   toggleSoldOut: (
     cafeSlug: string,
     itemId: string,
@@ -237,6 +244,7 @@ export function MenuEditor({
         hasEgg: newEgg,
         hasNuts: newNuts,
         hasMilk: newMilk,
+        updatedAt: res.updatedAt,
         versionHash: `${newCatId}|${newName.trim()}|${newDesc.trim()}|${newPhoto}|${newBest}|${newSpecial}|${newVeg}|${newJain}|${newEgg}|${newNuts}|${newMilk}`,
         variants: [
           {
@@ -297,8 +305,30 @@ export function MenuEditor({
   const handleRestore = async (itemId: string) => {
     const res = await adapter.softDeleteDish(cafeSlug, itemId, true);
     if (res.ok) {
+      const restored = res.restored;
+      if (restored?.category.id) {
+        setCategories((prev) => {
+          if (prev.some((c) => c.id === restored.category.id)) return prev;
+          return [...prev, restored.category].sort((a, b) => a.sort - b.sort);
+        });
+      }
       setItems((prev) =>
-        prev.map((i) => (i.id === itemId ? { ...i, deletedAt: null } : i))
+        prev.map((i) => {
+          if (i.id !== itemId) return i;
+          const nextCatId = restored?.category.id ?? i.categoryId;
+          const nextCatName =
+            restored?.category.name ||
+            categories.find((c) => c.id === nextCatId)?.name ||
+            i.categoryName;
+          return {
+            ...i,
+            deletedAt: null,
+            categoryId: nextCatId,
+            categoryName: nextCatName,
+            updatedAt: restored?.updatedAt ?? i.updatedAt,
+            versionHash: `${nextCatId}|${i.name}|${i.description}|${i.photo}|${i.isBest}|${i.isSpecial}|${i.isVeg}|${i.hasJain}|${i.hasEgg}|${i.hasNuts}|${i.hasMilk}`,
+          };
+        })
       );
       setToast(labels.Saved);
     } else {
@@ -354,6 +384,11 @@ export function MenuEditor({
     if (res.ok) {
       setCategories((prev) => prev.filter((c) => c.id !== categoryId));
       setToast(labels.Saved);
+    } else if (res.code === 'CATEGORY_NOT_EMPTY') {
+      setToast(
+        labels['Move or delete items in this category first.'] ??
+          labels['Try again']
+      );
     } else {
       setToast(labels['Try again']);
     }
@@ -372,7 +407,7 @@ export function MenuEditor({
           </Button>
           <Link
             href={previewHref ?? `/${cafeSlug}`}
-            className="inline-flex min-h-[44px] items-center rounded-xl border border-[#43362e] bg-[#211a16] px-4 text-sm font-semibold text-[#fff7ee] hover:bg-[#33281f]"
+            className="inline-flex min-h-[44px] items-center rounded-xl border border-[var(--line)] bg-[var(--card)] px-4 text-sm font-semibold text-[var(--ink)] hover:bg-[var(--soft2)]"
           >
             {labels['Preview as guest']}
           </Link>
@@ -389,7 +424,7 @@ export function MenuEditor({
       )}
 
       {showCategories && (
-        <Card className="space-y-3 border-[#43362e] bg-[#211a16]">
+        <Card className="space-y-3 border-[var(--line)] bg-[var(--card)]">
           <h2 className="text-lg font-bold">{labels.Categories}</h2>
           <div className="flex flex-wrap gap-2">
             <input
@@ -398,7 +433,7 @@ export function MenuEditor({
               onChange={(e) => setNewCatName(e.target.value)}
               placeholder={labels.Category}
               aria-label={labels.Category}
-              className="min-h-[44px] flex-1 rounded-xl border border-[#43362e] bg-[#14100e] px-3"
+              className="min-h-[44px] flex-1 rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3"
             />
             <Button variant="accent" onClick={handleAddCategory}>
               {labels.Save}
@@ -419,7 +454,7 @@ export function MenuEditor({
         </Card>
       )}
 
-      <Card className="space-y-3 border-[#43362e] bg-[#211a16]">
+      <Card className="space-y-3 border-[var(--line)] bg-[var(--card)]">
         <h2 className="text-lg font-bold">{labels['Add item']}</h2>
         <div className="grid gap-3 md:grid-cols-2">
           <input
@@ -428,7 +463,7 @@ export function MenuEditor({
             onChange={(e) => setNewName(e.target.value)}
             placeholder={labels.Name}
             aria-label={labels.Name}
-            className="min-h-[44px] rounded-xl border border-[#43362e] bg-[#14100e] px-3"
+            className="min-h-[44px] rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3"
           />
           <input
             type="number"
@@ -437,13 +472,13 @@ export function MenuEditor({
             onChange={(e) => setNewPriceRupees(e.target.value)}
             placeholder={`${labels.Price} (₹)`}
             aria-label={labels.Price}
-            className="min-h-[44px] rounded-xl border border-[#43362e] bg-[#14100e] px-3"
+            className="min-h-[44px] rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3"
           />
           <select
             value={newCatId}
             onChange={(e) => setNewCatId(e.target.value)}
             aria-label={labels.Category}
-            className="min-h-[44px] rounded-xl border border-[#43362e] bg-[#14100e] px-3"
+            className="min-h-[44px] rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3"
           >
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
@@ -452,7 +487,7 @@ export function MenuEditor({
             ))}
           </select>
           <div className="flex flex-wrap items-center gap-2">
-            <label className="flex min-h-[44px] flex-1 cursor-pointer items-center justify-center rounded-xl border border-[#43362e] bg-[#33281f] px-3 text-sm font-semibold">
+            <label className="flex min-h-[44px] flex-1 cursor-pointer items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--soft2)] px-3 text-sm font-semibold">
               <span>{uploading ? '...' : labels['Change photo']}</span>
               <input
                 type="file"
@@ -481,7 +516,7 @@ export function MenuEditor({
           onChange={(e) => setNewDesc(e.target.value)}
           placeholder={labels.Description}
           aria-label={labels.Description}
-          className="min-h-[44px] w-full rounded-xl border border-[#43362e] bg-[#14100e] px-3"
+          className="min-h-[44px] w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3"
         />
         <div className="flex flex-wrap gap-4 text-sm">
           <label className="flex min-h-[44px] items-center gap-2">
@@ -526,7 +561,7 @@ export function MenuEditor({
           onChange={(e) => setSearch(e.target.value)}
           placeholder={labels.Search}
           aria-label={labels.Search}
-          className="min-h-[44px] w-full rounded-xl border border-[#43362e] bg-[#14100e] px-3 md:w-64"
+          className="min-h-[44px] w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 md:w-64"
         />
         <div className="flex flex-wrap gap-2">
           <button
@@ -534,8 +569,8 @@ export function MenuEditor({
             onClick={() => setFilterCatId('all')}
             className={`min-h-[44px] rounded-xl px-3 text-sm font-semibold ${
               filterCatId === 'all'
-                ? 'bg-[#e3a857] text-[#14100e]'
-                : 'border border-[#43362e] bg-[#211a16] text-[#fff7ee]'
+                ? 'bg-[var(--acc)] text-[var(--onacc)]'
+                : 'border border-[var(--line)] bg-[var(--card)] text-[var(--ink)]'
             }`}
           >
             {labels.All}
@@ -547,8 +582,8 @@ export function MenuEditor({
               onClick={() => setFilterCatId(c.id)}
               className={`min-h-[44px] rounded-xl px-3 text-sm font-semibold ${
                 filterCatId === c.id
-                  ? 'bg-[#e3a857] text-[#14100e]'
-                  : 'border border-[#43362e] bg-[#211a16] text-[#fff7ee]'
+                  ? 'bg-[var(--acc)] text-[var(--onacc)]'
+                  : 'border border-[var(--line)] bg-[var(--card)] text-[var(--ink)]'
               }`}
             >
               {c.name}
@@ -559,7 +594,7 @@ export function MenuEditor({
 
       <div className="space-y-4">
         {activeItems.map((item) => (
-          <Card key={item.id} className="space-y-3 border-[#43362e] bg-[#211a16]">
+          <Card key={item.id} className="space-y-3 border-[var(--line)] bg-[var(--card)]">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="flex items-center gap-3">
                 {item.photo && (
@@ -571,7 +606,7 @@ export function MenuEditor({
                 )}
                 <div>
                   <h3 className="text-lg font-bold">{item.name}</h3>
-                  <p className="text-xs text-[#cdbcae]">{item.categoryName}</p>
+                  <p className="text-xs text-[var(--mut)]">{item.categoryName}</p>
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -583,7 +618,7 @@ export function MenuEditor({
                   className={`min-h-[44px] rounded-xl px-3 text-xs font-semibold ${
                     item.soldOut
                       ? 'bg-rose-900/70 text-rose-200'
-                      : 'border border-[#43362e] bg-[#33281f] text-[#fff7ee]'
+                      : 'border border-[var(--line)] bg-[var(--soft2)] text-[var(--ink)]'
                   }`}
                 >
                   {labels['Sold out']}: {item.soldOut ? labels.Yes : labels.No}
@@ -646,7 +681,7 @@ export function MenuEditor({
             )}
 
             <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wide text-[#cdbcae]">
+              <p className="text-xs font-semibold uppercase tracking-wide text-[var(--mut)]">
                 {labels.Sizes}
               </p>
               <div className="grid gap-2 md:grid-cols-2">
@@ -759,7 +794,7 @@ export function MenuEditor({
             </div>
 
             <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wide text-[#cdbcae]">
+              <p className="text-xs font-semibold uppercase tracking-wide text-[var(--mut)]">
                 {labels['Add-ons']}
               </p>
               <div className="grid gap-2 md:grid-cols-2">
@@ -874,7 +909,7 @@ export function MenuEditor({
       </div>
 
       {deletedItems.length > 0 && (
-        <Card className="space-y-3 border-[#43362e] bg-[#211a16]">
+        <Card className="space-y-3 border-[var(--line)] bg-[var(--card)]">
           <button
             type="button"
             onClick={() => setShowDeleted((s) => !s)}
@@ -890,11 +925,11 @@ export function MenuEditor({
               {deletedItems.map((item) => (
                 <div
                   key={item.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#14100e] p-3"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[var(--bg)] p-3"
                 >
                   <div>
                     <p className="font-semibold">{item.name}</p>
-                    <p className="text-xs text-[#cdbcae]">{item.categoryName}</p>
+                    <p className="text-xs text-[var(--mut)]">{item.categoryName}</p>
                   </div>
                   <Button
                     variant="primary"
@@ -968,7 +1003,7 @@ function FoodLabelsGrid({
     <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
       {rows.map((r) => (
         <label key={r.label} className="space-y-1 text-xs">
-          <span className="block font-semibold text-[#cdbcae]">{r.label}</span>
+          <span className="block font-semibold text-[var(--mut)]">{r.label}</span>
           <select
             aria-label={r.label}
             value={r.value === null ? 'unknown' : r.value ? 'yes' : 'no'}
@@ -976,7 +1011,7 @@ function FoodLabelsGrid({
               const v = e.target.value;
               r.set(v === 'unknown' ? null : v === 'yes');
             }}
-            className="min-h-[44px] w-full rounded-xl border border-[#43362e] bg-[#14100e] px-2 text-sm text-[#fff7ee]"
+            className="min-h-[44px] w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] px-2 text-sm text-[var(--ink)]"
           >
             <option value="yes">{labels.Yes}</option>
             <option value="no">{labels.No}</option>
@@ -1038,6 +1073,7 @@ function DishEditForm({
     if (!name.trim()) return;
     const res = await adapter.saveDish(cafeSlug, {
       id: item.id,
+      expectedUpdatedAt: item.updatedAt,
       expectedVersionHash: item.versionHash,
       categoryId: catId,
       name: name.trim(),
@@ -1068,6 +1104,7 @@ function DishEditForm({
         hasEgg,
         hasNuts,
         hasMilk,
+        updatedAt: res.updatedAt ?? item.updatedAt,
         versionHash: `${catId}|${name.trim()}|${desc.trim()}|${photo}|${isBest}|${isSpecial}|${isVeg}|${hasJain}|${hasEgg}|${hasNuts}|${hasMilk}`,
       });
     } else if (res.code === 'CONFLICT') {
@@ -1078,20 +1115,20 @@ function DishEditForm({
   };
 
   return (
-    <div className="space-y-3 rounded-xl border border-[#43362e] bg-[#14100e] p-3">
+    <div className="space-y-3 rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3">
       <div className="grid gap-3 md:grid-cols-2">
         <input
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
           aria-label={labels.Name}
-          className="min-h-[44px] rounded-xl border border-[#43362e] bg-[#211a16] px-3"
+          className="min-h-[44px] rounded-xl border border-[var(--line)] bg-[var(--card)] px-3"
         />
         <select
           value={catId}
           onChange={(e) => setCatId(e.target.value)}
           aria-label={labels.Category}
-          className="min-h-[44px] rounded-xl border border-[#43362e] bg-[#211a16] px-3"
+          className="min-h-[44px] rounded-xl border border-[var(--line)] bg-[var(--card)] px-3"
         >
           {categories.map((c) => (
             <option key={c.id} value={c.id}>
@@ -1106,7 +1143,7 @@ function DishEditForm({
         onChange={(e) => setDesc(e.target.value)}
         placeholder={labels.Description}
         aria-label={labels.Description}
-        className="min-h-[44px] w-full rounded-xl border border-[#43362e] bg-[#211a16] px-3"
+        className="min-h-[44px] w-full rounded-xl border border-[var(--line)] bg-[var(--card)] px-3"
       />
       <div className="flex flex-wrap items-center gap-3">
         {photo && (
@@ -1116,7 +1153,7 @@ function DishEditForm({
             className="h-16 w-16 rounded-xl object-cover"
           />
         )}
-        <label className="flex min-h-[44px] cursor-pointer items-center rounded-xl border border-[#43362e] bg-[#33281f] px-3 text-sm font-semibold">
+        <label className="flex min-h-[44px] cursor-pointer items-center rounded-xl border border-[var(--line)] bg-[var(--soft2)] px-3 text-sm font-semibold">
           <span>{uploading ? '...' : labels['Change photo']}</span>
           <input
             type="file"
@@ -1184,13 +1221,13 @@ function CategoryRow({
 }) {
   const [name, setName] = useState(cat.name);
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-xl bg-[#14100e] p-2">
+    <div className="flex flex-wrap items-center gap-2 rounded-xl bg-[var(--bg)] p-2">
       <input
         type="text"
         value={name}
         onChange={(e) => setName(e.target.value)}
         aria-label={cat.name}
-        className="min-h-[44px] flex-1 rounded-lg border border-[#43362e] bg-[#211a16] px-2 text-sm"
+        className="min-h-[44px] flex-1 rounded-lg border border-[var(--line)] bg-[var(--card)] px-2 text-sm"
       />
       <Button variant="primary" onClick={() => void onSave(name)}>
         {saveLabel}
@@ -1222,15 +1259,15 @@ function VariantRow({
   const [name, setName] = useState(variant.name);
   const [val, setVal] = useState(String(Math.round(variant.pricePaise / 100)));
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-xl bg-[#33281f] p-2">
+    <div className="flex flex-wrap items-center gap-2 rounded-xl bg-[var(--soft2)] p-2">
       <input
         type="text"
         value={name}
         onChange={(e) => setName(e.target.value)}
         aria-label={variant.name}
-        className="min-h-[44px] min-w-[100px] flex-1 rounded-lg border border-[#43362e] bg-[#14100e] px-2 text-sm"
+        className="min-h-[44px] min-w-[100px] flex-1 rounded-lg border border-[var(--line)] bg-[var(--bg)] px-2 text-sm"
       />
-      <span className="text-xs text-[#cdbcae]">
+      <span className="text-xs text-[var(--mut)]">
         {formatPaise(variant.pricePaise, lang)}
       </span>
       <input
@@ -1239,7 +1276,7 @@ function VariantRow({
         value={val}
         onChange={(e) => setVal(e.target.value)}
         aria-label={`${variant.name} price`}
-        className="min-h-[44px] w-20 rounded-lg border border-[#43362e] bg-[#14100e] px-2 text-base"
+        className="min-h-[44px] w-20 rounded-lg border border-[var(--line)] bg-[var(--bg)] px-2 text-base"
       />
       <Button variant="primary" onClick={() => void onSave(name, val)}>
         {saveLabel}
@@ -1275,7 +1312,7 @@ function AddSubRow({
         value={name}
         onChange={(e) => setName(e.target.value)}
         placeholder={placeholderName}
-        className="min-h-[44px] flex-1 rounded-xl border border-[#43362e] bg-[#14100e] px-3 text-sm"
+        className="min-h-[44px] flex-1 rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 text-sm"
       />
       <input
         type="number"
@@ -1283,7 +1320,7 @@ function AddSubRow({
         value={val}
         onChange={(e) => setVal(e.target.value)}
         placeholder={placeholderPrice}
-        className="min-h-[44px] w-28 rounded-xl border border-[#43362e] bg-[#14100e] px-3 text-sm"
+        className="min-h-[44px] w-28 rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 text-sm"
       />
       <Button
         variant="ghost"

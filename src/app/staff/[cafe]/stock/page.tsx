@@ -1,6 +1,7 @@
 import { t } from '@/lib/i18n';
 import { getCafeMenu } from '@/server/menu';
 import { requireStaffPage } from '@/server/staff-page';
+import { StaffAccessFallback } from '@/components/staff/StaffAccessFallback';
 import { StaffShell } from '@/components/staff/StaffShell';
 import { StockManager } from '@/components/staff/StockManager';
 import type { CafeSlug } from '@/themes/types';
@@ -15,11 +16,7 @@ export default async function StaffStockPage({
   const { cafe } = await params;
   const auth = await requireStaffPage(cafe, 'kitchen');
   if (!auth.ok) {
-    return (
-      <main className="p-6 text-[#fff7ee]">
-        <p>{t(auth.lang, 'Your role cannot open this.')}</p>
-      </main>
-    );
+    return <StaffAccessFallback auth={auth} />;
   }
 
   const menu = await getCafeMenu(cafe as CafeSlug);

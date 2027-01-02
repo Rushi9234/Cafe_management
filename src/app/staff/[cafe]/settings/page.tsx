@@ -4,6 +4,7 @@ import { getCafeSettings } from '@/server/owner';
 import { requireStaffPage } from '@/server/staff-page';
 import { signTableToken } from '@/server/table-sig';
 import { SettingsManager } from '@/components/staff/SettingsManager';
+import { StaffAccessFallback } from '@/components/staff/StaffAccessFallback';
 import { StaffShell } from '@/components/staff/StaffShell';
 
 export const dynamic = 'force-dynamic';
@@ -16,11 +17,7 @@ export default async function StaffSettingsPage({
   const { cafe } = await params;
   const auth = await requireStaffPage(cafe, 'owner');
   if (!auth.ok) {
-    return (
-      <main className="p-6 text-[#fff7ee]">
-        <p>{t(auth.lang, 'Your role cannot open this.')}</p>
-      </main>
-    );
+    return <StaffAccessFallback auth={auth} />;
   }
 
   const [settings, env] = await Promise.all([

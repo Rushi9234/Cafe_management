@@ -1,7 +1,12 @@
 import { cookies } from 'next/headers';
 import { AuthConfirmForm } from '@/components/staff/AuthConfirmForm';
+import { StaffAccessFallback } from '@/components/staff/StaffAccessFallback';
 import { LANG_COOKIE, normalizeLang, t } from '@/lib/i18n';
 import { sanitizeRedirectPath } from '@/lib/redirect';
+import {
+  isFullServerEnvConfigured,
+  logPartialSupabaseConfig,
+} from '@/server/env';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,6 +17,15 @@ export default async function StaffAuthConfirmPage({
 }) {
   const [sp, cookieStore] = await Promise.all([searchParams, cookies()]);
   const lang = normalizeLang(cookieStore.get(LANG_COOKIE)?.value);
+
+  if (!isFullServerEnvConfigured()) {
+    logPartialSupabaseConfig();
+    return (
+      <StaffAccessFallback
+        auth={{ configMissing: true, forbidden: false, lang }}
+      />
+    );
+  }
 
   const tokenHash = sp.token_hash?.trim() ?? '';
   const type =

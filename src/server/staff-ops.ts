@@ -218,6 +218,7 @@ export async function setVariantPrice(
 
 const itemEditSchema = z.object({
   id: z.string().uuid().optional(),
+  expectedUpdatedAt: z.string().optional(),
   categoryId: z.string().uuid(),
   name: z.string().trim().min(1).max(60),
   description: z.string().trim().max(160).default(''),
@@ -262,6 +263,7 @@ export async function saveMenuItem(
     p_has_milk: data.hasMilk,
     p_variant_name: data.variantName,
     p_price: data.pricePaise ?? null,
+    p_expected_updated_at: data.expectedUpdatedAt ?? null,
   });
 
   if (error || !itemId) throw mapDbError(error);
@@ -269,27 +271,74 @@ export async function saveMenuItem(
   return String(itemId);
 }
 
+export interface RestoredDishInfo {
+  category: { id: string; name: string; sort: number };
+  updatedAt: string;
+}
+
 export async function softDeleteMenuItem(
   cafeSlug: string,
   itemId: string,
   restore = false
-): Promise<void> {
+): Promise<RestoredDishInfo | void> {
   const staff = await requireStaff(cafeSlug, 'manager');
   if (!z.string().uuid().safeParse(itemId).success) {
     throw new AppError('BAD_INPUT', undefined, 400);
   }
   const admin = getSupabaseAdmin();
-  const { error } = await admin
+
+  if (restore) {
+    const { data: targetCatId, error } = await admin.rpc('restore_menu_item', {
+      p_user: staff.userId,
+      p_cafe: staff.cafeId,
+      p_item: itemId,
+    });
+    if (error) throw mapDbError(error);
+
+    const { data: restoredItem, error: itemErr } = await admin
+      .from('items')
+      .select('category_id, updated_at, categories(id, name, sort)')
+      .eq('id', itemId)
+      .eq('cafe_id', staff.cafeId)
+      .maybeSingle();
+
+    if (itemErr || !restoredItem) {
+      throw mapDbError(itemErr ?? new Error('NOT_FOUND'));
+    }
+
+    const cat = restoredItem.categories as unknown as {
+      id: string;
+      name: string;
+      sort: number;
+    } | null;
+
+    revalidateTag(`menu:${cafeSlug}`, 'max');
+    return {
+      category: cat ?? {
+        id: String(targetCatId ?? restoredItem.category_id),
+        name: '',
+        sort: 0,
+      },
+      updatedAt: String(restoredItem.updated_at),
+    };
+  }
+
+  const nowIso = new Date().toISOString();
+  const { data: updated, error } = await admin
     .from('items')
-    .update({ deleted_at: restore ? null : new Date().toISOString() })
+    .update({ deleted_at: nowIso, updated_at: nowIso })
     .eq('id', itemId)
-    .eq('cafe_id', staff.cafeId);
+    .eq('cafe_id', staff.cafeId)
+    .is('deleted_at', null)
+    .select('id')
+    .maybeSingle();
   if (error) throw mapDbError(error);
+  if (!updated) throw new AppError('NOT_FOUND', undefined, 404);
 
   await admin.from('audit_log').insert({
     cafe_id: staff.cafeId,
     user_id: staff.userId,
-    action: restore ? 'item_restore' : 'item_delete',
+    action: 'item_delete',
     details: { item_id: itemId },
   });
   revalidateTag(`menu:${cafeSlug}`, 'max');

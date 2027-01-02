@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { CafeShowcase } from '@/components/guest/CafeShowcase';
 import { LANG_COOKIE, normalizeLang, t } from '@/lib/i18n';
-import { getCafeMenu } from '@/server/menu';
+import { isFullServerEnvConfigured } from '@/server/env';
+import { getCafeMenu, type CafeMenuData } from '@/server/menu';
 import { getTheme } from '@/themes';
 
 export const dynamic = 'force-dynamic';
@@ -16,7 +18,6 @@ export async function generateMetadata({
   const { cafe } = await params;
   const theme = getTheme(cafe);
   if (!theme) return { robots: { index: false, follow: false } };
-  const menu = await getCafeMenu(theme.slug);
   return {
     title: theme.name,
     robots: { index: false, follow: false },
@@ -39,7 +40,62 @@ export default async function CafePage({
   if (!theme) notFound();
 
   const lang = normalizeLang(cookieStore.get(LANG_COOKIE)?.value);
-  const menu = await getCafeMenu(theme.slug);
+  let menu: CafeMenuData;
+  try {
+    menu = await getCafeMenu(theme.slug);
+  } catch {
+    return (
+      <main
+        data-cafe={theme.slug}
+        className="flex min-h-screen items-center justify-center px-4 py-10"
+        style={{
+          backgroundColor: theme.colors.bg,
+          color: theme.colors.ink,
+        }}
+      >
+        <div
+          className="w-full max-w-md space-y-5 rounded-2xl border p-6 text-center"
+          style={{
+            backgroundColor: theme.colors.card,
+            borderColor: theme.colors.line,
+          }}
+        >
+          <h1
+            className="text-3xl tracking-wide"
+            style={{ fontFamily: theme.displayFontVar }}
+          >
+            {theme.name}
+          </h1>
+          <p className="text-sm" style={{ color: theme.colors.mut }}>
+            {t(lang, 'Menu is unavailable right now.')}
+          </p>
+          <div className="flex flex-wrap justify-center gap-3">
+            <Link
+              href={`/${theme.slug}`}
+              className="inline-flex min-h-[44px] items-center justify-center rounded-xl px-5 text-sm font-semibold"
+              style={{
+                backgroundColor: theme.colors.acc,
+                color: theme.colors.onAcc,
+              }}
+            >
+              {t(lang, 'Try again')}
+            </Link>
+            <Link
+              href="/"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-xl border px-5 text-sm font-semibold"
+              style={{
+                borderColor: theme.colors.line,
+                color: theme.colors.ink,
+              }}
+            >
+              {t(lang, 'Home')}
+            </Link>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
   const parsedTable = Number.parseInt(sp.table ?? '', 10);
   let initialTable: number | null = null;
   let initialTableSig: string | null = null;
@@ -48,7 +104,7 @@ export default async function CafePage({
     parsedTable >= 1 &&
     parsedTable <= menu.tableCount
   ) {
-    if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SECRET_KEY) {
+    if (isFullServerEnvConfigured()) {
       const { getSupabaseAdmin } = await import('@/server/db');
       const { verifyTableToken } = await import('@/server/table-sig');
       const { data: cafeRow } = await getSupabaseAdmin()
@@ -142,6 +198,7 @@ export default async function CafePage({
     'Table request sent',
     'Less',
     'More',
+    'Open cart page',
   ];
   const labels: Record<string, string> = {};
   for (const k of keys) labels[k] = t(lang, k);
