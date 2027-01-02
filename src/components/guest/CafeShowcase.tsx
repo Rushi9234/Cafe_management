@@ -908,10 +908,10 @@ export function CafeShowcase({
                 referrerPolicy="no-referrer-when-downgrade"
                 className="h-full min-h-[260px] w-full border-0"
                 style={{
-                  visibility:
+                  display:
                     bookingOpen || cartOpen || selectedItem !== null
-                      ? 'hidden'
-                      : 'visible',
+                      ? 'none'
+                      : 'block',
                 }}
                 src={
                   typeof menu.mapLat === 'number' && typeof menu.mapLng === 'number'
