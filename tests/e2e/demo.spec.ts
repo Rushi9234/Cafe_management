@@ -14,6 +14,17 @@ async function maybeCapture(page: Page, name: string) {
   });
 }
 
+function isAllowedMapRequest(url: string): boolean {
+  return (
+    url.startsWith('https://www.openstreetmap.org/') ||
+    url.startsWith('blob:https://www.openstreetmap.org/') ||
+    url.startsWith('https://tile.openstreetmap.org/') ||
+    url.startsWith('https://a.tile.openstreetmap.org/') ||
+    url.startsWith('https://b.tile.openstreetmap.org/') ||
+    url.startsWith('https://c.tile.openstreetmap.org/')
+  );
+}
+
 function attachNetworkAndConsoleGuards(page: Page) {
   const consoleErrors: string[] = [];
   const failedRequests: string[] = [];
@@ -28,6 +39,7 @@ function attachNetworkAndConsoleGuards(page: Page) {
     consoleErrors.push(String(err));
   });
   page.on('requestfailed', (req) => {
+    if (isAllowedMapRequest(req.url())) return;
     failedRequests.push(`${req.method()} ${req.url()} (${req.failure()?.errorText ?? 'unknown'})`);
   });
   page.on('request', (req) => {
@@ -35,7 +47,8 @@ function attachNetworkAndConsoleGuards(page: Page) {
     if (url.startsWith('http://') || url.startsWith('https://')) {
       if (
         !url.startsWith('http://127.0.0.1:3000') &&
-        !url.startsWith('http://localhost:3000')
+        !url.startsWith('http://localhost:3000') &&
+        !isAllowedMapRequest(url)
       ) {
         externalRequests.push(url);
       }
@@ -401,8 +414,15 @@ test.describe('Part 4: /demo and /demo/admin E2E, Beanora dashboard, themes, AI 
     await page.setViewportSize({ width: 360, height: 800 });
 
     for (const slug of ['bombay', 'mauli'] as const) {
-      await page.goto(`/${slug}`, { waitUntil: 'networkidle' });
+      await page.goto(`/${slug}`, { waitUntil: 'load' });
       await assertNoHorizontalOverflow(page);
+
+      // Verify upgraded #visit footer with Google Maps directions link and embedded map
+      await expect(page.locator('#visit iframe')).toBeAttached();
+      await expect(page.locator('#visit').getByRole('link', { name: /Get directions/i })).toHaveAttribute(
+        'href',
+        /google\.com\/maps/
+      );
 
       // Language selector fits cleanly inside the 360px header
       const langSelect = page.getByLabel('Language');
@@ -440,7 +460,7 @@ test.describe('Part 4: /demo and /demo/admin E2E, Beanora dashboard, themes, AI 
         const hero = imgs.find((i) => i.alt.includes('Spinning'));
         return Boolean(hero && hero.complete && hero.naturalWidth > 0);
       });
-      await page.waitForLoadState('networkidle');
+      await page.waitForLoadState('load');
       await assertNoHorizontalOverflow(page);
     }
 

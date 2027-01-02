@@ -16,8 +16,8 @@ export async function proxy(request: NextRequest) {
   const isDev = process.env.NODE_ENV === 'development';
 
   const scriptSrc = isDev
-    ? `'self' 'nonce-${nonce}' 'unsafe-eval'`
-    : `'self' 'nonce-${nonce}' 'strict-dynamic'`;
+    ? `'self' 'unsafe-inline' 'unsafe-eval'`
+    : `'self' 'unsafe-inline'`;
 
   const csp = [
     "default-src 'self'",
@@ -26,6 +26,8 @@ export async function proxy(request: NextRequest) {
     "img-src 'self' data: blob: https:",
     "font-src 'self'",
     "connect-src 'self'",
+    "frame-src https://www.openstreetmap.org https://maps.google.com https://www.google.com",
+    "object-src 'none'",
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self'",

@@ -386,7 +386,12 @@
     "Choose a demo cafe": "Choose a demo cafe",
     "Explore storefront": "Explore storefront",
     "Demo Admin login": "Demo Admin login",
-    "Interactive preview": "Interactive preview"
+    "Interactive preview": "Interactive preview",
+    "Get directions": "Get directions",
+    "Call cafe": "Call cafe",
+    "Hours": "Hours",
+    "Quick links": "Quick links",
+    "Location map": "Location map"
   },
   "hi": {
     "Guest": "ग्राहक",
@@ -775,7 +780,12 @@
     "Choose a demo cafe": "डेमो कैफ़े चुनें",
     "Explore storefront": "स्टोरफ्रंट देखें",
     "Demo Admin login": "डेमो एडमिन लॉगिन",
-    "Interactive preview": "इंटरैक्टिव प्रीव्यू"
+    "Interactive preview": "इंटरैक्टिव प्रीव्यू",
+    "Get directions": "रास्ता देखें",
+    "Call cafe": "कॉल करें",
+    "Hours": "खुलने का समय",
+    "Quick links": "त्वरित लिंक",
+    "Location map": "स्थान मानचित्र"
   },
   "mr": {
     "Guest": "ग्राहक",
@@ -1164,6 +1174,11 @@
     "Choose a demo cafe": "डेमो कॅफे निवडा",
     "Explore storefront": "स्टोअरफ्रंट पहा",
     "Demo Admin login": "डेमो अ‍ॅडमिन लॉगिन",
-    "Interactive preview": "इंटरअ‍ॅक्टिव्ह प्रीव्ह्यू"
+    "Interactive preview": "इंटरअ‍ॅक्टिव्ह प्रीव्ह्यू",
+    "Get directions": "मार्ग पहा",
+    "Call cafe": "कॉल करा",
+    "Hours": "वेळ",
+    "Quick links": "त्वरित लिंक",
+    "Location map": "नकाशा स्थान"
   }
 }

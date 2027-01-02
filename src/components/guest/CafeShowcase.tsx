@@ -771,18 +771,115 @@ export function CafeShowcase({
           ))
         )}
 
-        {/* Visit */}
-        <section id="visit" className="scroll-mt-24">
-          <Card className="space-y-2">
-            <h2 className="text-2xl" style={{ fontFamily: theme.displayFontVar }}>
-              {labels['Come over']}
-            </h2>
-            <p className="text-base">{menu.address}</p>
-            <p className="text-sm text-[var(--mut)]">
-              {labels.Call}: {menu.phone}
-            </p>
-          </Card>
-        </section>
+        {/* Visit & Footer */}
+        <footer
+          id="visit"
+          className="scroll-mt-24 rounded-3xl border border-[var(--line)] bg-[var(--card)] p-5 shadow-lg sm:p-8"
+        >
+          <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr] lg:items-stretch">
+            <div className="flex flex-col justify-between gap-6">
+              <div className="space-y-3">
+                <p className="text-xs font-bold uppercase tracking-wider text-[var(--acc)]">
+                  {labels['Come over']}
+                </p>
+                <h2
+                  className="text-3xl tracking-wide sm:text-4xl"
+                  style={{ fontFamily: theme.displayFontVar }}
+                >
+                  {theme.name}
+                </h2>
+                <p className="text-sm text-[var(--mut)]">{labels.tagline}</p>
+
+                <div className="grid gap-3 pt-2 text-sm sm:grid-cols-2">
+                  <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-3.5">
+                    <p className="text-xs font-bold uppercase tracking-wide text-[var(--mut)]">
+                      {labels['Location map'] ?? 'Location'}
+                    </p>
+                    <p className="mt-1 font-medium text-[var(--ink)]">{menu.address}</p>
+                  </div>
+
+                  <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-3.5">
+                    <p className="text-xs font-bold uppercase tracking-wide text-[var(--mut)]">
+                      {labels.Hours ?? 'Hours'}
+                    </p>
+                    <p className="mt-1 font-medium text-[var(--ink)]">
+                      {menu.hours || labels['Ask the cafe']}
+                    </p>
+                    <p className="mt-1 text-xs text-[var(--mut)]">
+                      {labels['Dine in']} · {labels.Pickup}
+                      {menu.deliveryOn ? ` · ${labels.Delivery}` : ''}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-2.5 pt-2">
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                      `${theme.name}, ${menu.address}`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[var(--acc)] px-5 text-sm font-bold text-[var(--onacc)] transition-transform active:scale-[0.97]"
+                  >
+                    <span>{labels['Get directions'] ?? 'Get directions'}</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                  {menu.phone ? (
+                    <a
+                      href={`tel:${menu.phone.replace(/[^\d+]/g, '')}`}
+                      className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--soft2)] px-4 text-sm font-semibold text-[var(--ink)]"
+                    >
+                      {labels['Call cafe'] ?? labels.Call}: {menu.phone}
+                    </a>
+                  ) : null}
+                  <Button variant="ghost" onClick={() => setBookingOpen(true)}>
+                    {labels['Book a table']}
+                  </Button>
+                </div>
+              </div>
+
+              <div className="space-y-2 border-t border-[var(--line)] pt-4">
+                <p className="text-xs font-bold uppercase tracking-wide text-[var(--mut)]">
+                  {labels['Quick links'] ?? 'Quick links'}
+                </p>
+                <div className="flex flex-wrap gap-3 text-sm font-semibold">
+                  <a href="#menu-preview" className="text-[var(--ink)] hover:text-[var(--acc)]">
+                    {labels.Menu}
+                  </a>
+                  <Link href={`/${theme.slug}/cart`} className="text-[var(--ink)] hover:text-[var(--acc)]">
+                    {labels.Cart}
+                  </Link>
+                  <Link href={`/${theme.slug}/orders`} className="text-[var(--ink)] hover:text-[var(--acc)]">
+                    {labels.Orders}
+                  </Link>
+                  <a href="#bestsellers" className="text-[var(--ink)] hover:text-[var(--acc)]">
+                    {labels.Bestsellers}
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            {/* Interactive Embedded Map (OpenStreetMap, zero API key) */}
+            <div className="relative min-h-[260px] overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--soft2)]">
+              <iframe
+                title={`${theme.name} ${labels['Location map'] ?? 'Location map'}`}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                className="h-full min-h-[260px] w-full border-0"
+                src={
+                  theme.slug === 'mauli'
+                    ? 'https://www.openstreetmap.org/export/embed.html?bbox=73.8888%2C18.6765%2C73.8988%2C18.6845&layer=mapnik&marker=18.6805%2C73.8938'
+                    : 'https://www.openstreetmap.org/export/embed.html?bbox=73.8934%2C18.6731%2C73.9034%2C18.6811&layer=mapnik&marker=18.6771%2C73.8984'
+                }
+              />
+            </div>
+          </div>
+
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--line)] pt-4 text-xs text-[var(--mut)]">
+            <span>© {new Date().getFullYear()} {theme.name} · Alandi Cafes</span>
+            <span>{labels['Sample prices']} · {labels['Photo for reference']}</span>
+          </div>
+        </footer>
       </main>
 
       {/* Sticky view-order bar above BottomBar */}

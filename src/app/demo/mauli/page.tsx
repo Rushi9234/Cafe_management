@@ -33,7 +33,8 @@ const LABEL_KEYS = [
   'Too many attempts. Try again later.', 'Date', 'Time', 'Guests', 'Book',
   'Table request sent', 'Less', 'More', 'Open cart page',
   'Demo mode — changes stay in this browser', 'Demo Admin', 'Order sent',
-  'Order code',
+  'Order code', 'Get directions', 'Call cafe', 'Hours', 'Quick links',
+  'Location map',
 ];
 
 export default async function DemoMauliPage() {

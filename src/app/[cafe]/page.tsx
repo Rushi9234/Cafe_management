@@ -199,6 +199,11 @@ export default async function CafePage({
     'Less',
     'More',
     'Open cart page',
+    'Get directions',
+    'Call cafe',
+    'Hours',
+    'Quick links',
+    'Location map',
   ];
   const labels: Record<string, string> = {};
   for (const k of keys) labels[k] = t(lang, k);
