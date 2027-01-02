@@ -224,18 +224,25 @@ textarea {
   }
 }
 
-/* Scroll card reveal (IntersectionObserver + smooth spring transition) */
+/* Scroll card reveal: ALWAYS visible by default so cards can never get stuck blank */
 [data-reveal] {
-  opacity: 0;
-  transform: translateY(26px) scale(0.975);
-  transition:
-    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 1;
+  transform: none;
 }
 
 [data-reveal][data-revealed='true'] {
-  opacity: 1;
-  transform: translateY(0) scale(1);
+  animation: cardRiseIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes cardRiseIn {
+  from {
+    opacity: 0.25;
+    transform: translateY(22px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .dish-card-interactive {
