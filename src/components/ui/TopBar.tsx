@@ -151,24 +151,17 @@ export function TopBar({
           </Link>
         </nav>
 
-        <div className="relative inline-flex shrink-0 items-center">
+        <div className="inline-flex shrink-0 items-center">
           <select
             aria-label={labels.language}
             value={lang}
             onChange={(e) => onLanguageChange(e.target.value as Lang)}
-            className="h-[44px] w-auto min-w-[68px] cursor-pointer appearance-none rounded-xl border border-[var(--line)] bg-[var(--soft2)] py-0 pl-2.5 pr-6 text-sm font-semibold leading-normal text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-[var(--acc)] sm:text-base"
-            style={{ WebkitAppearance: 'none', MozAppearance: 'none' }}
+            className="min-h-[44px] cursor-pointer rounded-xl border border-[var(--line)] bg-[var(--soft2)] px-2.5 py-2 text-sm font-semibold text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-[var(--acc)] sm:text-base"
           >
             <option value="en">EN</option>
             <option value="hi">हिन्दी</option>
             <option value="mr">मराठी</option>
           </select>
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-bold text-[var(--mut)]"
-          >
-            ▾
-          </span>
         </div>
       </div>
 

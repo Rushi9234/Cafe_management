@@ -907,6 +907,12 @@ export function CafeShowcase({
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
                 className="h-full min-h-[260px] w-full border-0"
+                style={{
+                  visibility:
+                    bookingOpen || cartOpen || selectedItem !== null
+                      ? 'hidden'
+                      : 'visible',
+                }}
                 src={
                   typeof menu.mapLat === 'number' && typeof menu.mapLng === 'number'
                     ? `https://www.openstreetmap.org/export/embed.html?bbox=${encodeURIComponent(
@@ -1238,13 +1244,15 @@ export function CafeShowcase({
                 ? labels['Place order']
                 : labels['The cafe is not taking orders right now.']}
             </Button>
-            <Link
-              href={`/${theme.slug}/cart`}
-              onClick={() => setCartOpen(false)}
-              className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--soft2)] px-4 text-sm font-semibold text-[var(--ink)]"
-            >
-              {labels['Open cart page']} →
-            </Link>
+            {!demoMode ? (
+              <Link
+                href={`/${theme.slug}/cart`}
+                onClick={() => setCartOpen(false)}
+                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--soft2)] px-4 text-sm font-semibold text-[var(--ink)]"
+              >
+                {labels['Open cart page']} →
+              </Link>
+            ) : null}
           </div>
         )}
       </Sheet>
