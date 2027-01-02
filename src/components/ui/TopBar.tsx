@@ -19,6 +19,9 @@ export interface TopBarProps {
   };
   cartCount?: number;
   activeTab?: 'menu' | 'cart' | 'orders' | 'visit';
+  basePath?: string;
+  homeHref?: string;
+  onCartClick?: () => void;
 }
 
 export function TopBar({
@@ -27,9 +30,13 @@ export function TopBar({
   labels,
   cartCount = 0,
   activeTab = 'menu',
+  basePath,
+  homeHref = '/',
+  onCartClick,
 }: TopBarProps) {
   const router = useRouter();
   const { progress, shrunk } = useScrollProgress();
+  const cafeRoot = basePath ?? `/${theme.slug}`;
 
   const onLanguageChange = (next: Lang) => {
     document.cookie = `${LANG_COOKIE}=${next}; Path=/; Max-Age=31536000; SameSite=Lax`;
@@ -45,15 +52,15 @@ export function TopBar({
       >
         <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
           <Link
-            href="/"
+            href={homeHref}
             aria-label={labels.allCafes}
             className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl bg-[var(--soft2)] px-2 text-sm font-semibold text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-[var(--acc)]"
           >
             ←
           </Link>
           <Link
-            href={`/${theme.slug}`}
-            className="truncate text-[21px] leading-none tracking-wide sm:text-[26px]"
+            href={cafeRoot}
+            className="truncate text-[20px] leading-none tracking-wide sm:text-[26px]"
             style={{ fontFamily: theme.displayFontVar }}
           >
             {theme.slug === 'bombay' ? (
@@ -66,14 +73,14 @@ export function TopBar({
               </span>
             )}
           </Link>
-          <span className="shrink-0 rounded-md border border-[var(--line)] bg-[var(--soft2)] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--mut)] sm:text-[11px]">
+          <span className="hidden shrink-0 rounded-md border border-[var(--line)] bg-[var(--soft2)] px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--mut)] sm:inline-flex">
             Preview
           </span>
         </div>
 
         <nav aria-label={labels.menu} className="hidden items-center gap-1 md:flex">
           <Link
-            href={`/${theme.slug}#menu-preview`}
+            href={`${cafeRoot}#menu-preview`}
             aria-current={activeTab === 'menu' ? 'page' : undefined}
             className={`inline-flex min-h-[44px] items-center rounded-xl px-3.5 text-sm font-semibold ${
               activeTab === 'menu'
@@ -83,25 +90,45 @@ export function TopBar({
           >
             {labels.menu}
           </Link>
+          {onCartClick ? (
+            <button
+              type="button"
+              onClick={onCartClick}
+              data-cart-target
+              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3.5 text-sm font-semibold ${
+                activeTab === 'cart'
+                  ? 'bg-[var(--main)] text-[var(--onmain)]'
+                  : 'text-[var(--ink)] hover:bg-[var(--soft2)]'
+              }`}
+            >
+              <span>{labels.cart}</span>
+              {cartCount > 0 ? (
+                <span className="inline-flex min-w-[20px] items-center justify-center rounded-full bg-[var(--acc)] px-1.5 text-xs font-bold text-[var(--onacc)]">
+                  {cartCount}
+                </span>
+              ) : null}
+            </button>
+          ) : (
+            <Link
+              href={`${cafeRoot}/cart`}
+              data-cart-target
+              aria-current={activeTab === 'cart' ? 'page' : undefined}
+              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3.5 text-sm font-semibold ${
+                activeTab === 'cart'
+                  ? 'bg-[var(--main)] text-[var(--onmain)]'
+                  : 'text-[var(--ink)] hover:bg-[var(--soft2)]'
+              }`}
+            >
+              <span>{labels.cart}</span>
+              {cartCount > 0 ? (
+                <span className="inline-flex min-w-[20px] items-center justify-center rounded-full bg-[var(--acc)] px-1.5 text-xs font-bold text-[var(--onacc)]">
+                  {cartCount}
+                </span>
+              ) : null}
+            </Link>
+          )}
           <Link
-            href={`/${theme.slug}/cart`}
-            data-cart-target
-            aria-current={activeTab === 'cart' ? 'page' : undefined}
-            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3.5 text-sm font-semibold ${
-              activeTab === 'cart'
-                ? 'bg-[var(--main)] text-[var(--onmain)]'
-                : 'text-[var(--ink)] hover:bg-[var(--soft2)]'
-            }`}
-          >
-            <span>{labels.cart}</span>
-            {cartCount > 0 ? (
-              <span className="inline-flex min-w-[20px] items-center justify-center rounded-full bg-[var(--acc)] px-1.5 text-xs font-bold text-[var(--onacc)]">
-                {cartCount}
-              </span>
-            ) : null}
-          </Link>
-          <Link
-            href={`/${theme.slug}/orders`}
+            href={basePath ? `${cafeRoot}#menu-preview` : `${cafeRoot}/orders`}
             aria-current={activeTab === 'orders' ? 'page' : undefined}
             className={`inline-flex min-h-[44px] items-center rounded-xl px-3.5 text-sm font-semibold ${
               activeTab === 'orders'
@@ -112,7 +139,7 @@ export function TopBar({
             {labels.orders}
           </Link>
           <Link
-            href={`/${theme.slug}#visit`}
+            href={`${cafeRoot}#visit`}
             aria-current={activeTab === 'visit' ? 'page' : undefined}
             className={`inline-flex min-h-[44px] items-center rounded-xl px-3.5 text-sm font-semibold ${
               activeTab === 'visit'
@@ -129,7 +156,8 @@ export function TopBar({
             aria-label={labels.language}
             value={lang}
             onChange={(e) => onLanguageChange(e.target.value as Lang)}
-            className="min-h-[44px] cursor-pointer appearance-none rounded-xl border border-[var(--line)] bg-[var(--soft2)] pl-3 pr-7 text-base font-semibold leading-none text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-[var(--acc)]"
+            className="h-[44px] w-auto min-w-[68px] cursor-pointer appearance-none rounded-xl border border-[var(--line)] bg-[var(--soft2)] py-0 pl-2.5 pr-6 text-sm font-semibold leading-normal text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-[var(--acc)] sm:text-base"
+            style={{ WebkitAppearance: 'none', MozAppearance: 'none' }}
           >
             <option value="en">EN</option>
             <option value="hi">हिन्दी</option>
@@ -137,7 +165,7 @@ export function TopBar({
           </select>
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute right-2.5 text-xs font-bold text-[var(--mut)]"
+            className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-bold text-[var(--mut)]"
           >
             ▾
           </span>

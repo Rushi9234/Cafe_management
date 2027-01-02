@@ -502,6 +502,9 @@ export function CafeShowcase({
       <TopBar
         theme={theme}
         lang={lang}
+        basePath={demoMode ? `/demo/${theme.slug}` : undefined}
+        homeHref={demoMode ? '/demo/cafes' : '/'}
+        onCartClick={demoMode ? () => setCartOpen(true) : undefined}
         labels={{
           language: labels.Language,
           menu: labels.Menu,
@@ -872,12 +875,24 @@ export function CafeShowcase({
                   <a href="#menu-preview" className="text-[var(--ink)] hover:text-[var(--acc)]">
                     {labels.Menu}
                   </a>
-                  <Link href={`/${theme.slug}/cart`} className="text-[var(--ink)] hover:text-[var(--acc)]">
-                    {labels.Cart}
-                  </Link>
-                  <Link href={`/${theme.slug}/orders`} className="text-[var(--ink)] hover:text-[var(--acc)]">
-                    {labels.Orders}
-                  </Link>
+                  {demoMode ? (
+                    <button
+                      type="button"
+                      onClick={() => setCartOpen(true)}
+                      className="text-[var(--ink)] hover:text-[var(--acc)]"
+                    >
+                      {labels.Cart}
+                    </button>
+                  ) : (
+                    <>
+                      <Link href={`/${theme.slug}/cart`} className="text-[var(--ink)] hover:text-[var(--acc)]">
+                        {labels.Cart}
+                      </Link>
+                      <Link href={`/${theme.slug}/orders`} className="text-[var(--ink)] hover:text-[var(--acc)]">
+                        {labels.Orders}
+                      </Link>
+                    </>
+                  )}
                   <a href="#bestsellers" className="text-[var(--ink)] hover:text-[var(--acc)]">
                     {labels.Bestsellers}
                   </a>
@@ -886,7 +901,7 @@ export function CafeShowcase({
             </div>
 
             {/* Interactive Embedded Map (OpenStreetMap, zero API key) */}
-            <div className="relative min-h-[260px] overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--soft2)]">
+            <div className="relative z-0 isolate min-h-[260px] overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--soft2)]">
               <iframe
                 title={`${theme.name} ${labels['Location map'] ?? 'Location map'}`}
                 loading="lazy"
@@ -932,6 +947,8 @@ export function CafeShowcase({
 
       <BottomBar
         slug={theme.slug}
+        basePath={demoMode ? `/demo/${theme.slug}` : undefined}
+        onCartClick={demoMode ? () => setCartOpen(true) : undefined}
         labels={{
           menu: labels.Menu,
           cart: labels.Cart,

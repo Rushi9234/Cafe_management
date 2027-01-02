@@ -36,7 +36,7 @@ export function Sheet({ open, onClose, title, closeLabel, children }: SheetProps
       onClick={(e) => {
         if (e.target === ref.current) onClose();
       }}
-      className="sheet-dialog fixed inset-x-0 bottom-0 top-auto m-0 mx-auto w-full max-w-lg rounded-t-2xl border border-[var(--line)] bg-[var(--card)] p-4 text-[var(--ink)] backdrop:bg-black/60"
+      className="sheet-dialog fixed inset-x-0 bottom-0 top-auto z-50 m-0 mx-auto w-full max-w-lg rounded-t-2xl border border-[var(--line)] bg-[var(--card)] p-4 text-[var(--ink)] shadow-2xl backdrop:bg-black/60"
     >
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 className="text-xl font-semibold">{title}</h2>

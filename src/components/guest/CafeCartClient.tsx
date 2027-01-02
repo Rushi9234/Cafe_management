@@ -306,124 +306,127 @@ export function CafeCartClient({
             </div>
           </Card>
         ) : (
-          <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
-            <Card className="space-y-4">
-              <div className="flex items-center justify-between gap-2 border-b border-[var(--line)] pb-3">
-                <h2 className="text-lg font-bold">{labels.Items}</h2>
-                <Button
-                  variant="ghost"
-                  onClick={() => setCart([])}
-                >
-                  {labels['Clear cart']}
-                </Button>
-              </div>
-
-              <div className="space-y-3">
-                {reconciled.lines.map((line) => (
-                  <div
-                    key={line.key}
-                    className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] pb-3 last:border-b-0 last:pb-0"
+          <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-start">
+            <div className="space-y-6">
+              <Card className="space-y-4">
+                <div className="flex items-center justify-between gap-2 border-b border-[var(--line)] pb-3">
+                  <h2 className="text-lg font-bold">{labels.Items}</h2>
+                  <Button
+                    variant="ghost"
+                    onClick={() => setCart([])}
                   >
-                    <div className="flex min-w-0 flex-1 items-center gap-3">
-                      <Image
-                        src={line.photo}
-                        alt={line.displayName}
-                        width={64}
-                        height={64}
-                        sizes="64px"
-                        className="h-14 w-14 shrink-0 rounded-xl object-cover bg-[var(--soft2)]"
-                      />
-                      <div className="min-w-0">
-                        <p className="truncate font-semibold">{line.displayName}</p>
-                        {line.displayOptions ? (
-                          <p className="truncate text-xs text-[var(--mut)]">
-                            {line.displayOptions}
-                          </p>
-                        ) : null}
-                        {line.status === 'sold_out' || line.status === 'removed' ? (
-                          <p className="text-xs font-semibold text-[#ff9a7c]">
-                            {labels['Sold out']}
-                          </p>
-                        ) : (
-                          <p className="text-sm font-semibold text-[var(--main)]">
-                            {formatPaise(line.currentUnitPaise * line.qty, lang)}
-                          </p>
-                        )}
-                      </div>
-                    </div>
+                    {labels['Clear cart']}
+                  </Button>
+                </div>
 
-                    {line.status === 'sold_out' || line.status === 'removed' ? (
-                      <Button
-                        variant="danger"
-                        onClick={() =>
-                          setCart((prev) => prev.filter((c) => c.key !== line.key))
-                        }
-                      >
-                        {labels.Remove}
-                      </Button>
-                    ) : (
-                      <Stepper
-                        value={line.qty}
-                        min={0}
-                        max={20}
-                        decrementLabel={labels.Less}
-                        incrementLabel={labels.More}
-                        onChange={(next) =>
-                          setCart((prev) =>
-                            next === 0
-                              ? prev.filter((c) => c.key !== line.key)
-                              : prev.map((c) =>
-                                  c.key === line.key ? { ...c, qty: next } : c
-                                )
-                          )
-                        }
-                      />
-                    )}
-                  </div>
-                ))}
-              </div>
-            </Card>
-
-            {upsellItems.length > 0 ? (
-              <Card className="space-y-3 lg:col-span-2">
-                <h2 className="text-base font-bold">
-                  {labels['Add with your order'] ?? 'Add with your order'}
-                </h2>
-                <div className="grid gap-3 sm:grid-cols-3">
-                  {upsellItems.map((item) => (
+                <div className="space-y-3">
+                  {reconciled.lines.map((line) => (
                     <div
-                      key={item.id}
-                      className="flex items-center justify-between gap-2.5 rounded-xl border border-[var(--line)] bg-[var(--soft2)] p-2.5"
+                      key={line.key}
+                      className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] pb-3 last:border-b-0 last:pb-0"
                     >
-                      <div className="flex min-w-0 items-center gap-2.5">
+                      <div className="flex min-w-0 flex-1 items-center gap-3">
                         <Image
-                          src={item.photo}
-                          alt={item.name}
-                          width={48}
-                          height={48}
-                          sizes="48px"
-                          className="h-12 w-12 shrink-0 rounded-lg object-cover"
+                          src={line.photo}
+                          alt={line.displayName}
+                          width={64}
+                          height={64}
+                          sizes="64px"
+                          className="h-14 w-14 shrink-0 rounded-xl object-cover bg-[var(--soft2)]"
                         />
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold">{item.name}</p>
-                          <p className="text-xs font-semibold text-[var(--main)]">
-                            {formatPaise(item.variants[0].pricePaise, lang)}
-                          </p>
+                          <p className="truncate font-semibold">{line.displayName}</p>
+                          {line.displayOptions ? (
+                            <p className="truncate text-xs text-[var(--mut)]">
+                              {line.displayOptions}
+                            </p>
+                          ) : null}
+                          {line.status === 'sold_out' || line.status === 'removed' ? (
+                            <p className="text-xs font-semibold text-[#ff9a7c]">
+                              {labels['Sold out']}
+                            </p>
+                          ) : (
+                            <p className="text-sm font-semibold text-[var(--main)]">
+                              {formatPaise(line.currentUnitPaise * line.qty, lang)}
+                            </p>
+                          )}
                         </div>
                       </div>
-                      <Button
-                        variant="accent"
-                        onClick={() => handleQuickAddUpsell(item.id)}
-                      >
-                        + {labels.Add ?? 'Add'}
-                      </Button>
+
+                      {line.status === 'sold_out' || line.status === 'removed' ? (
+                        <Button
+                          variant="danger"
+                          onClick={() =>
+                            setCart((prev) => prev.filter((c) => c.key !== line.key))
+                          }
+                        >
+                          {labels.Remove}
+                        </Button>
+                      ) : (
+                        <Stepper
+                          value={line.qty}
+                          min={0}
+                          max={20}
+                          decrementLabel={labels.Less}
+                          incrementLabel={labels.More}
+                          onChange={(next) =>
+                            setCart((prev) =>
+                              next === 0
+                                ? prev.filter((c) => c.key !== line.key)
+                                : prev.map((c) =>
+                                    c.key === line.key ? { ...c, qty: next } : c
+                                  )
+                            )
+                          }
+                        />
+                      )}
                     </div>
                   ))}
                 </div>
               </Card>
-            ) : null}
 
-            <Card className="space-y-4">
+              {upsellItems.length > 0 ? (
+                <Card className="space-y-3">
+                  <h2 className="text-base font-bold">
+                    {labels['Add with your order'] ?? 'Add with your order'}
+                  </h2>
+                  <div className="grid gap-3">
+                    {upsellItems.map((item) => (
+                      <div
+                        key={item.id}
+                        className="flex items-center justify-between gap-3 rounded-xl border border-[var(--line)] bg-[var(--soft2)] p-2.5"
+                      >
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <Image
+                            src={item.photo}
+                            alt={item.name}
+                            width={48}
+                            height={48}
+                            sizes="48px"
+                            className="h-12 w-12 shrink-0 rounded-lg object-cover"
+                          />
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-semibold">{item.name}</p>
+                            <p className="text-xs font-semibold text-[var(--main)]">
+                              {formatPaise(item.variants[0].pricePaise, lang)}
+                            </p>
+                          </div>
+                        </div>
+                        <Button
+                          variant="accent"
+                          className="shrink-0 whitespace-nowrap"
+                          onClick={() => handleQuickAddUpsell(item.id)}
+                        >
+                          + {labels.Add ?? 'Add'}
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                </Card>
+              ) : null}
+            </div>
+
+            <Card className="space-y-4 lg:sticky lg:top-20">
               <h2 className="text-lg font-bold">{labels['Order summary']}</h2>
 
               <div className="space-y-2">

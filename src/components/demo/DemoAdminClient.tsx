@@ -814,7 +814,7 @@ export function DemoAdminClient() {
               {t(lang, 'Reset demo data')}
             </button>
             <Link
-              href="/demo"
+              href="/demo/cafes"
               className="inline-flex min-h-[44px] items-center rounded-lg bg-[var(--acc)] px-3 py-1 font-bold text-[var(--onacc)]"
             >
               {t(lang, 'Guest view')}

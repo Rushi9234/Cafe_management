@@ -13,6 +13,8 @@ export interface BottomBarProps {
   };
   cartCount?: number;
   activeTab?: 'menu' | 'cart' | 'orders' | 'visit';
+  basePath?: string;
+  onCartClick?: () => void;
 }
 
 export function BottomBar({
@@ -20,12 +22,15 @@ export function BottomBar({
   labels,
   cartCount = 0,
   activeTab = 'menu',
+  basePath,
+  onCartClick,
 }: BottomBarProps) {
+  const cafeRoot = basePath ?? `/${slug}`;
   const items = [
-    { id: 'menu', label: labels.menu, href: `/${slug}#menu-preview` },
-    { id: 'cart', label: labels.cart, href: `/${slug}/cart`, isCart: true },
-    { id: 'orders', label: labels.orders, href: `/${slug}/orders` },
-    { id: 'visit', label: labels.visit, href: `/${slug}#visit` },
+    { id: 'menu', label: labels.menu, href: `${cafeRoot}#menu-preview` },
+    { id: 'cart', label: labels.cart, href: `${cafeRoot}/cart`, isCart: true },
+    { id: 'orders', label: labels.orders, href: basePath ? `${cafeRoot}#menu-preview` : `${cafeRoot}/orders` },
+    { id: 'visit', label: labels.visit, href: `${cafeRoot}#visit` },
   ] as const;
 
   return (
@@ -35,6 +40,28 @@ export function BottomBar({
     >
       {items.map((item) => {
         const active = item.id === activeTab;
+        if ('isCart' in item && onCartClick) {
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={onCartClick}
+              data-cart-target
+              className={`relative flex min-h-[56px] items-center justify-center gap-1 border-t-2 px-1.5 text-center text-xs font-semibold leading-tight focus-visible:outline-2 focus-visible:outline-[var(--acc)] ${
+                active
+                  ? 'border-[var(--acc)] text-[var(--acc)]'
+                  : 'border-transparent text-[var(--ink)]'
+              }`}
+            >
+              <span className="truncate">{item.label}</span>
+              {cartCount > 0 ? (
+                <span className="inline-flex min-w-[20px] shrink-0 items-center justify-center rounded-full bg-[var(--acc)] px-1.5 py-0.5 text-[11px] font-bold leading-none text-[var(--onacc)]">
+                  {cartCount}
+                </span>
+              ) : null}
+            </button>
+          );
+        }
         return (
           <Link
             key={item.id}
